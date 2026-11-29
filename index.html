@@ -88,6 +88,7 @@ a{color:var(--accent);font-weight:600}
 .signin{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 14px var(--body);cursor:pointer;flex:none}
 .auth input{min-height:48px;border-radius:12px;border:1px solid var(--muted);padding:0 14px;font:500 17px var(--body);color:var(--text);background:var(--surface);width:100%}
 .auth label{font-size:14px;font-weight:600}
+.auth #auth-out{align-self:flex-start}
 .auth .go{min-height:48px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:700 16px var(--body);cursor:pointer}
 .auth .go[disabled]{opacity:.6}
 .auth .msg{font-size:14px;margin:0;color:var(--second);font-weight:600}
@@ -113,16 +114,19 @@ a{color:var(--accent);font-weight:600}
 
 <main>
 <div class="card auth" id="auth" hidden>
-  <span class="eyebrow">Sign in</span>
-  <form id="auth-email">
-    <label for="email">Your email</label>
-    <input id="email" type="email" autocomplete="email" inputmode="email" required placeholder="name@example.com">
-    <button class="go" type="submit">Email me a code</button>
-  </form>
-  <form id="auth-code" hidden>
-    <label for="code">Code from the email, or the copied sign-in link</label>
-    <input id="code" type="text" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" required placeholder="123456 or https://...">
+  <span class="eyebrow" id="auth-title">Sign in</span>
+  <form id="auth-in">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" autocorrect="off" required placeholder="name@example.com">
+    <label for="pass">Password</label>
+    <input id="pass" type="password" autocomplete="current-password" required>
     <button class="go" type="submit">Sign in</button>
+  </form>
+  <form id="auth-pw" hidden>
+    <label for="newpass">New password, at least 10 characters</label>
+    <input id="newpass" type="password" autocomplete="new-password" minlength="10" required>
+    <button class="go" type="submit">Change password</button>
+    <button class="signin" type="button" id="auth-out">Sign out</button>
   </form>
   <p class="msg" id="auth-msg" role="status"></p>
 </div>
@@ -276,8 +280,13 @@ a{color:var(--accent);font-weight:600}
   </div>
   </div>
   <div class="pane" id="f-watch" hidden>
+  <div class="card" id="hold-card">
+    <span class="eyebrow">My holdings</span>
+    <div id="hold-rows"><div class="row"><span class="grow">Sign in to see your units and cost<span class="sub">These are kept in your private database, not on this public page</span></span></div></div>
+  </div>
   <div class="card">
     <span class="eyebrow">Watchlist</span>
+    <div class="row"><span class="grow">AR1</span><span class="val">n/a</span></div>
     <div class="row"><span class="grow">NDQ<span class="sub">Nasdaq 100 fund</span></span><span class="val">n/a</span></div>
     <div class="row"><span class="grow">IHVV<span class="sub">S&amp;P 500 fund, hedged</span></span><span class="val">n/a</span></div>
     <div class="row"><span class="grow">VGS<span class="sub">Global shares fund</span></span><span class="val">n/a</span></div>
@@ -392,47 +401,53 @@ a{color:var(--accent);font-weight:600}
   var fb=[].slice.call(document.querySelectorAll('[data-f]'));
   fb.forEach(function(b){b.addEventListener('click',function(){fb.forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',on?'true':'false');document.getElementById(x.dataset.f).hidden=!on;});});});
 
-  /* Sign-in: optional for now. Emailed one-time code, then a member-list check. */
+  /* Sign-in: optional for now. Email and password, then a member-list check. */
   var SB_URL='https://bvlxryllshnaqijgsrbe.supabase.co', SB_KEY='sb_publishable_a9TlUXh-UUbuV-K78RH-MA_fX3h_svb';
-  var sbtn=document.getElementById('signin'), auth=document.getElementById('auth'), fe=document.getElementById('auth-email'), fc=document.getElementById('auth-code'), msg=document.getElementById('auth-msg'), sb=null, who=null, pendingEmail='';
+  var sbtn=document.getElementById('signin'), auth=document.getElementById('auth'), fin=document.getElementById('auth-in'), fpw=document.getElementById('auth-pw'), msg=document.getElementById('auth-msg'), ttl=document.getElementById('auth-title'), sb=null, who=null;
   function say(t){msg.textContent=t||'';}
-  function paint(){sbtn.textContent=who?'Sign out '+who:'Sign in';}
-  function busy(f,on){f.querySelector('button').disabled=on;}
+  function paint(){try{holdings();}catch(e){} sbtn.textContent=who?who:'Sign in'; fin.hidden=!!who; fpw.hidden=!who; ttl.textContent=who?'Signed in as '+who:'Sign in';}
+  function busy(f,on){f.querySelector('button.go').disabled=on;}
   async function check(){
-    var r=await sb.auth.getUser(); var u=r.data&&r.data.user; if(!u){who=null;paint();return;}
+    var r=await sb.auth.getUser(); var u=r.data&&r.data.user; if(!u){who=null;paint();return false;}
     var m=await sb.from('members').select('name').eq('email',(u.email||'').toLowerCase());
-    if(m.error){say('Could not check the member list. Try again.');return;}
-    if(!m.data||!m.data.length){await sb.auth.signOut();who=null;paint();auth.hidden=false;say('That email is not on the member list.');return;}
-    who=m.data[0].name;paint();auth.hidden=true;say('');
+    if(m.error){say('Could not check the member list. Try again.');return false;}
+    if(!m.data||!m.data.length){await sb.auth.signOut();who=null;paint();auth.hidden=false;say('That email is not on the member list.');return false;}
+    who=m.data[0].name;paint();return true;
+  }
+
+  function money(n){return '$'+Number(n).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  async function holdings(){
+    var box=document.getElementById('hold-rows');
+    function line(a,b,c){var r=mk('div','row'),g=mk('span','grow',a);if(b)g.appendChild(mk('span','sub',b));r.appendChild(g);if(c)r.appendChild(mk('span','val',c));return r;}
+    box.textContent='';
+    if(!who||!sb){box.appendChild(line('Sign in to see your units and cost','These are kept in your private database, not on this public page'));return;}
+    var q=await sb.from('holdings').select('code,units,purchase_price').order('code');
+    if(q.error){box.appendChild(line('Could not load your holdings','Reload and try again'));return;}
+    var total=0;
+    q.data.forEach(function(h){var cost=Number(h.units)*Number(h.purchase_price);total+=cost;
+      box.appendChild(line(h.code,Number(h.units).toLocaleString('en-AU')+' units at $'+Number(h.purchase_price),money(cost)));});
+    box.appendChild(line('Total cost','Market value needs a price feed',money(total)));
   }
   try{ if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);check();} }catch(e){sb=null;}
-  sbtn.addEventListener('click',async function(){
-    if(!sb){auth.hidden=false;say('Sign-in could not load. Check your connection and reload.');return;}
-    if(who){await sb.auth.signOut();who=null;paint();return;}
-    auth.hidden=!auth.hidden; if(!auth.hidden) document.getElementById('email').focus();
+  paint();
+  sbtn.addEventListener('click',function(){
+    auth.hidden=!auth.hidden; say(sb?'':'Sign-in could not load. Check your connection and reload.');
+    if(!auth.hidden&&!who) document.getElementById('email').focus();
   });
-  fe.addEventListener('submit',async function(e){e.preventDefault(); if(!sb)return; say(''); busy(fe,true);
-    pendingEmail=document.getElementById('email').value.trim().toLowerCase();
-    var r=await sb.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
-    busy(fe,false);
-    if(r.error){say(r.error.message||'Could not send the code. Wait a minute and try again.');return;}
-    fe.hidden=true;fc.hidden=false;say('Email sent to '+pendingEmail+'. It can take a minute. If it has no code, press and hold the link, copy it, and paste it here.');document.getElementById('code').focus();
+  fin.addEventListener('submit',async function(e){e.preventDefault(); if(!sb)return; say(''); busy(fin,true);
+    var r=await sb.auth.signInWithPassword({email:document.getElementById('email').value.trim().toLowerCase(),password:document.getElementById('pass').value});
+    busy(fin,false);
+    if(r.error){say(/invalid/i.test(r.error.message||'')?'Wrong email or password.':(r.error.message||'Could not sign in. Try again.'));return;}
+    document.getElementById('pass').value='';
+    if(await check()){auth.hidden=true;say('');}
   });
-  fc.addEventListener('submit',async function(e){e.preventDefault(); say(''); busy(fc,true);
-    var raw=document.getElementById('code').value.trim(), r;
-    if(/^https?:\/\//i.test(raw)){
-      /* A pasted sign-in link: pull the one-time token out of it. */
-      var th='', ty='email';
-      try{var u=new URL(raw); th=u.searchParams.get('token_hash')||u.searchParams.get('token')||''; ty=u.searchParams.get('type')||'email';}catch(e2){}
-      if(!th){busy(fc,false);say('That link has no sign-in token in it. Copy the whole link from the email.');return;}
-      r=await sb.auth.verifyOtp({token_hash:th,type:ty});
-    }else{
-      r=await sb.auth.verifyOtp({email:pendingEmail,token:raw.replace(/\s+/g,''),type:'email'});
-    }
-    busy(fc,false);
-    if(r.error){say('That code did not work. Check it, or reload and ask for a new one.');return;}
-    fc.hidden=true;fe.hidden=false;document.getElementById('code').value='';await check();
+  fpw.addEventListener('submit',async function(e){e.preventDefault(); say(''); busy(fpw,true);
+    var r=await sb.auth.updateUser({password:document.getElementById('newpass').value});
+    busy(fpw,false);
+    if(r.error){say(r.error.message||'Could not change the password.');return;}
+    document.getElementById('newpass').value='';say('Password changed.');
   });
+  document.getElementById('auth-out').addEventListener('click',async function(){await sb.auth.signOut();who=null;paint();say('Signed out.');});
 
   [].slice.call(document.querySelectorAll('[data-done]')).forEach(function(b){b.addEventListener('click',function(){
     var c=b.closest('.card'); c.querySelector('h2').textContent='All clear for now'; c.querySelector('.eyebrow').textContent='Done'; c.querySelector('.actions').remove();});});
