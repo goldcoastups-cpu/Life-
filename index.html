@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -91,7 +91,7 @@ a{color:var(--accent);font-weight:600}
 <body>
 <div class="wrap">
 <header>
-  <div class="top"><h1>Life Dashboard</h1><span class="date" id="date">Today</span></div>
+  <div class="top"><div><h1>Life Dashboard</h1><span class="date">Harry, Brook and Lando</span></div><span class="date" id="date">Today</span></div>
   <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" data-t="today" aria-selected="true">Today</button>
     <button class="tab" role="tab" data-t="health" aria-selected="false">Health</button>
@@ -135,10 +135,10 @@ a{color:var(--accent);font-weight:600}
 <section id="health" hidden>
   <div class="card">
     <span class="eyebrow">Check-ups</span>
-    <div class="row"><span class="grow">Dentist<span class="sub">Me</span></span><span class="chip due">Due</span></div>
-    <div class="row"><span class="grow">Skin check<span class="sub">Me</span></span><span class="chip">Booked</span></div>
-    <div class="row"><span class="grow">GP check<span class="sub">Kids</span></span><span class="chip">March</span></div>
-    <div class="row"><span class="grow">Eye test<span class="sub">Wife</span></span><span class="chip">2027</span></div>
+    <div class="row"><span class="grow">Dentist<span class="sub">Harry</span></span><span class="chip due">Due</span></div>
+    <div class="row"><span class="grow">Skin check<span class="sub">Harry</span></span><span class="chip">Booked</span></div>
+    <div class="row"><span class="grow">GP check<span class="sub">Lando</span></span><span class="chip">March</span></div>
+    <div class="row"><span class="grow">Eye test<span class="sub">Brook</span></span><span class="chip">2027</span></div>
   </div>
   <div class="card">
     <span class="eyebrow">This week</span>
@@ -153,7 +153,7 @@ a{color:var(--accent);font-weight:600}
     <div class="people" id="people"></div>
   </div>
   <div class="card lead">
-    <span class="eyebrow" id="p-eyebrow">Next for Wife</span>
+    <span class="eyebrow" id="p-eyebrow">Next for Brook</span>
     <h2 id="p-next">Plan date night</h2>
   </div>
   <div class="card">
@@ -352,8 +352,8 @@ a{color:var(--accent);font-weight:600}
 
   [].slice.call(document.querySelectorAll('[data-go]')).forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.go;show(b.dataset.go);window.scrollTo(0,0);});});
   var P=[
-   {n:'Wife',next:'Plan date night',rows:[['Date night','19 days since the last one'],['Fix the side gate','Promised last weekend'],['Gift idea','Add ideas as you hear them']],dates:[['Anniversary','12 days'],['Birthday','4 months']]},
-   {n:'Kids',next:'Sign and return school note',rows:[['School note','Due tomorrow'],['Swimming lesson','Today, 9:00am'],['One-on-one time','Nothing planned this week']],dates:[['School concert','2 weeks'],['School holidays start','5 weeks']]},
+   {n:'Brook',next:'Plan date night',rows:[['Date night','19 days since the last one'],['Fix the side gate','Promised last weekend'],['Gift idea','Add ideas as you hear them']],dates:[['Anniversary','12 days'],['Birthday','4 months']]},
+   {n:'Lando',next:'Sign and return school note',rows:[['School note','Due tomorrow'],['Swimming lesson','Today, 9:00am'],['One-on-one time','Nothing planned this week']],dates:[['School concert','2 weeks'],['School holidays start','5 weeks']]},
    {n:'Mum',next:'Call Mum by Sunday',rows:[['Weekly call','Last call 6 days ago'],['Visit','Nothing planned']],dates:[['Birthday','3 weeks']]},
    {n:'Dad',next:'Nothing needed right now',rows:[['Weekly call','Last call 3 days ago']],dates:[['Birthday','7 months']]}
   ];
