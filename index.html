@@ -426,6 +426,11 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     <div class="week" id="week"></div>
   </div>
   <div class="card">
+    <span class="eyebrow">Add to both calendars</span>
+    <div class="sec" id="cal-outbox"><p class="note">Sign in to add events.</p></div>
+    <p class="note">Events added here are copied into Google Calendar about once an hour, between 6am and 10pm, with Brook invited so you both see them.</p>
+  </div>
+  <div class="card">
     <span class="eyebrow">Next 14 days</span>
     <div class="sec" id="cal-events"><p class="note">Sign in and link a calendar to see your events here.</p></div>
   </div>
@@ -574,7 +579,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   document.getElementById('auth-out').addEventListener('click',async function(){await sb.auth.signOut();location.reload();});
 
   /* ---- Editable data: everything below runs only once someone is signed in ---- */
-  var IT=[], HOLD=[], FEEDS=[], CALEV=[], CALPROB=[], calState='', selP=null, edCtx=null;
+  var edKind='', IT=[], HOLD=[], FEEDS=[], OUT=[], CALEV=[], CALPROB=[], calState='', selP=null, edCtx=null;
   var CFG={
     'today.schedule':{kind:'time',name:'schedule item',t:'What',d:'Note',g:'Time, for example 9:00am'},
     'health.checkups':{kind:'chip',name:'check-up',t:'Check-up',d:'Who',g:'Status, for example Due or Booked'},
@@ -591,6 +596,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     'finance.invest':{kind:'money',name:'investment',t:'What, for example Index funds',d:'',g:'Amount this month ($)'},
     'finance.save':{kind:'money',name:'saving',t:'What, for example House deposit',d:'',g:'Amount this month ($)'},
     'finance.buy':{kind:'check',name:'item to buy',t:'Item',d:'',g:'Price, optional'},
+    'outbox':{kind:'event',name:'event',t:'Event',d:'Date',g:'Start time. Leave empty for all day'},
     'feeds':{kind:'feed',name:'calendar',t:'Name, for example Harry iCloud',d:'Whose: Harry, Brook, Family or Work',g:'Calendar link, starts with webcal:// or https://'},
     'people':{kind:'person',name:'person',t:'Name',d:'Next thing to do for them',g:''},
     'holdings':{kind:'hold',name:'holding',t:'Code, for example NDQ',d:'Units',g:'Purchase price'}
@@ -708,21 +714,44 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   }
   async function sync(){
     if(!sb||!who) return;
-    var a=await sb.from('items').select('*').order('created_at'), h=await sb.from('holdings').select('*').order('code'), fd=await sb.from('calendar_feeds').select('*').order('created_at');
+    var a=await sb.from('items').select('*').order('created_at'), h=await sb.from('holdings').select('*').order('code'), fd=await sb.from('calendar_feeds').select('*').order('created_at'), ob=await sb.from('calendar_outbox').select('*').order('event_date');
     if(a.error||h.error){var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Could not load your data. Reload to try again.'; return;}
-    IT=a.data||[]; HOLD=h.data||[]; FEEDS=(fd&&fd.data)||[]; renderAll(); loadCal();
+    IT=a.data||[]; HOLD=h.data||[]; FEEDS=(fd&&fd.data)||[]; OUT=(ob&&ob.data)||[]; renderAll(); loadCal();
   }
 
   function dkey(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
   function calDays(){ /* events bucketed by local day for the next 14 days */
     var days={}, order=[], t0=new Date(); t0.setHours(0,0,0,0);
     for(var i=0;i<14;i++){var d=new Date(t0);d.setDate(t0.getDate()+i);var k=dkey(d);days[k]={date:d,list:[]};order.push(k);}
-    CALEV.forEach(function(e){
+    allEv().forEach(function(e){
       if(e.allDay){var s0=new Date(e.start+'T00:00:00'), e0=new Date(e.end+'T00:00:00'); if(!(e0>s0)){e0=new Date(s0);e0.setDate(s0.getDate()+1);}
         for(var d=new Date(s0);d<e0;d.setDate(d.getDate()+1)){var k=dkey(d);if(days[k])days[k].list.push(e);}}
       else{var k2=dkey(new Date(e.start));if(days[k2])days[k2].list.push(e);}
     });
     return order.map(function(k){return days[k];});
+  }
+
+  function outEv(o){ /* a dashboard-added event in the same shape as a calendar event */
+    var t=(o.start_time||'').slice(0,5);
+    if(!t){var n=new Date(o.event_date+'T00:00:00');n.setDate(n.getDate()+1);return {title:o.title,allDay:true,start:o.event_date,end:dkey(n),owner:o.status==='synced'?'Added':'Syncing',location:''};}
+    var s0=new Date(o.event_date+'T'+t+':00');return {title:o.title,allDay:false,start:s0.toISOString(),end:new Date(s0.getTime()+(o.duration_minutes||60)*60000).toISOString(),owner:o.status==='synced'?'Added':'Syncing',location:''};
+  }
+  function allEv(){
+    var extra=OUT.map(function(o){return {o:o,e:outEv(o)};}).filter(function(x){
+      if(x.o.status!=='synced') return true; /* once the real calendar shows it, drop our copy */
+      return !CALEV.some(function(c){return c.title===x.e.title&&(c.allDay?c.start===x.e.start:new Date(c.start).getTime()===new Date(x.e.start).getTime());});
+    }).map(function(x){return x.e;});
+    return CALEV.concat(extra).sort(function(a,b){return new Date(a.allDay?a.start+'T00:00:00':a.start)-new Date(b.allDay?b.start+'T00:00:00':b.start);});
+  }
+  function renderOutbox(){
+    var box=document.getElementById('cal-outbox'); box.textContent='';
+    var wait=OUT.filter(function(o){return o.status!=='synced';}), mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    if(!wait.length) box.appendChild(mk('p','note','Nothing waiting to sync.'));
+    wait.forEach(function(o){var r=mk('button','row rowbtn');r.type='button';var d=new Date(o.event_date+'T00:00:00'), t=(o.start_time||'').slice(0,5);
+      var g=mk('span','grow',o.title);g.appendChild(mk('span','sub'+(o.status==='failed'?' bad':''),d.getDate()+' '+mon[d.getMonth()]+(t?', '+t:', all day')+(o.status==='failed'?'. Could not sync: '+(o.error||'unknown reason'):'')));
+      r.appendChild(g);r.appendChild(mk('span','tag',o.status==='failed'?'Failed':'Waiting'));
+      r.addEventListener('click',function(){openEd('outbox',{id:o.id,title:o.title,detail:o.event_date,tag:t});});box.appendChild(r);});
+    box.appendChild(addBtn('outbox'));
   }
   function calToday(){var d=calDays()[0];return d?d.list:[];}
   function calRow(e){var r=mk('div','row');r.appendChild(mk('span','time',e.allDay?'All day':new Date(e.start).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).replace(' ','')));
@@ -735,7 +764,8 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
       var pr=CALPROB.filter(function(x){return x.feed===f.name;})[0]; g.appendChild(mk('span','sub'+(pr?' bad':''),pr?pr.message:'Linked'));
       r.appendChild(g);r.appendChild(mk('span','tag',f.owner));r.addEventListener('click',function(){openEd('feeds',{id:f.id,title:f.name,detail:f.owner,tag:f.url});});fb.appendChild(r);});
     fb.appendChild(addBtn('feeds'));
-    if(!FEEDS.length){eb.appendChild(mk('p','note','Link a calendar below to see your events here.'));return;}
+    renderOutbox();
+    if(!FEEDS.length&&!OUT.length){eb.appendChild(mk('p','note','Add an event above or link a calendar below to see events here.'));return;}
     if(calState){eb.appendChild(mk('p','note',calState));if(calState!=='Loading your calendars...')return;}
     var any=false, names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     calDays().forEach(function(d,i){if(!d.list.length)return;any=true;
@@ -756,9 +786,9 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
       c.getContext('2d').drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,192,192);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.8));};im.onerror=function(){URL.revokeObjectURL(u);no(new Error('bad image'));};im.src=u;});}
   var ed=document.getElementById('ed'), edMsg=document.getElementById('ed-msg');
   function field(n,label,val,num){var l=document.getElementById('ed-l'+n), i=document.getElementById(['','ed-title','ed-detail','ed-tag'][n]);
-    l.hidden=i.hidden=!label; l.textContent=label; i.value=val||''; i.inputMode=num?'decimal':'text'; i.required=(n===1)||!!num&&!!label;}
+    l.hidden=i.hidden=!label; l.textContent=label; i.type=(edKind==='event'&&n===2)?'date':(edKind==='event'&&n===3)?'time':'text'; i.value=val||''; i.inputMode=num?'decimal':'text'; i.required=(n===1)||!!num&&!!label;}
   function openEd(sec,it){
-    var c=cfg(sec); edCtx={sec:sec,it:it}; edMsg.textContent='';
+    var c=cfg(sec); edCtx={sec:sec,it:it}; edMsg.textContent=''; edKind=c.kind;
     document.getElementById('ed-head').textContent=(it?'Edit ':'Add ')+c.name;
     field(1,c.t,it&&it.title); var nm=c.kind==='hold'||c.kind==='budget'||c.kind==='money'; field(2,c.d,it&&it.detail,nm); field(3,c.g,it&&it.tag,nm); if(c.kind==='budget')document.getElementById('ed-detail').required=false;
     var ph=document.getElementById('ed-photo'); ph.value=''; ph.hidden=document.getElementById('ed-l4').hidden=(sec!=='people');
@@ -774,7 +804,11 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     var t=document.getElementById('ed-title').value.trim(), d=document.getElementById('ed-detail').value.trim(), g=document.getElementById('ed-tag').value.trim();
     if(!t){edMsg.textContent='Type something first.';return;}
     sv.disabled=true;
-    if(c.sec==='feeds'){
+    if(c.sec==='outbox'){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){sv.disabled=false;edMsg.textContent='Pick a date.';return;}
+      var ev={title:t,event_date:d,start_time:g||null,added_by:who};
+      r=c.it?await sb.from('calendar_outbox').update(ev).eq('id',c.it.id):await sb.from('calendar_outbox').insert(ev);
+    } else if(c.sec==='feeds'){
       if(!/^(https|webcal):\/\//i.test(g)){sv.disabled=false;edMsg.textContent='Paste the calendar link. It starts with webcal:// or https://';return;}
       var row={name:t,owner:d||'Family',url:g};
       r=c.it?await sb.from('calendar_feeds').update(row).eq('id',c.it.id):await sb.from('calendar_feeds').insert(row);
@@ -799,6 +833,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     b.dataset.sure='';b.textContent='Delete';
     if(c.sec==='holdings') r=await sb.from('holdings').delete().eq('code',c.it.id);
     else if(c.sec==='feeds') r=await sb.from('calendar_feeds').delete().eq('id',c.it.id);
+    else if(c.sec==='outbox') r=await sb.from('calendar_outbox').delete().eq('id',c.it.id);
     else { if(c.sec==='people') await sb.from('items').delete().like('section','p.'+c.it.id+'.%'); r=await sb.from('items').delete().eq('id',c.it.id); }
     if(r.error){edMsg.textContent='Could not delete. '+(r.error.message||'Try again.');return;}
     closeEd(); sync();
