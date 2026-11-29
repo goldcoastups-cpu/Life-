@@ -59,6 +59,7 @@ h2{margin:0;font-family:var(--display);font-size:20px;line-height:1.2;font-weigh
 .chip.due{background:var(--second-soft)}
 .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .dot.due{background:var(--second)}
+.nbtns{display:flex;flex-wrap:wrap;gap:8px}.nbtns .add{margin-top:0}
 .cdot{flex:none;width:11px;height:11px;border-radius:50%;background:#9A8F84}
 .cdot.c-family{background:#1F8A70}.cdot.c-work{background:#3B6FD4}.cdot.c-health{background:#D1495B}.cdot.c-social{background:#8E5BD0}
 .clegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:600;color:var(--muted)}
@@ -609,6 +610,11 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 </section>
 
 <section id="reminders" hidden>
+  <div class="card" id="notif-card" hidden>
+    <span class="eyebrow">Notifications</span>
+    <p class="note" id="notif-text"></p>
+    <div class="nbtns"><button class="add" type="button" id="notif-on" hidden>Turn on for this phone</button><button class="add" type="button" id="notif-test" hidden>Send a test</button><button class="add" type="button" id="notif-off" hidden>Turn off</button></div>
+  </div>
   <div class="card">
     <span class="eyebrow">Today</span>
     <div class="sec" data-sec="reminders.today">
@@ -664,6 +670,8 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     <input id="ed-detail" type="text" maxlength="300" autocomplete="off">
     <label for="ed-tag" id="ed-l3">When</label>
     <input id="ed-tag" type="text" maxlength="60" autocomplete="off">
+    <label for="ed-due" id="ed-l5" hidden>Notify at, optional</label>
+    <input id="ed-due" type="datetime-local" hidden>
     <label for="ed-photo" id="ed-l4" hidden>Photo, optional</label>
     <input id="ed-photo" type="file" accept="image/*" hidden>
     <p class="msg" id="ed-msg" role="status"></p>
@@ -815,7 +823,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     if(c.kind==='check'){
       r=mk('div','row'); var l=mk('label','check'), i=document.createElement('input'); i.type='checkbox'; i.checked=!!it.done;
       i.addEventListener('change',async function(){i.disabled=true;await sb.from('items').update({done:i.checked}).eq('id',it.id);sync();});
-      l.appendChild(i); l.appendChild(mk('span',null,it.title)); r.appendChild(l); if(it.tag) r.appendChild(mk('span','val',it.tag));
+      var ts=mk('span',null,it.title); if(it.due_at&&!it.done) ts.appendChild(mk('span','sub',(it.notified_at?'Notified ':'Notifies ')+dueText(it.due_at))); l.appendChild(i); l.appendChild(ts); r.appendChild(l); if(it.tag) r.appendChild(mk('span','val',it.tag));
       var e=mk('button','editbtn','Edit'); e.type='button'; e.setAttribute('aria-label','Edit '+it.title); e.addEventListener('click',function(){openEd(sec,it);}); r.appendChild(e);
       return r;
     }
@@ -881,8 +889,40 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     if(!sb||!who) return;
     var a=await sb.from('items').select('*').order('created_at'), h=await sb.from('holdings').select('*').order('code'), fd=await sb.from('calendar_feeds').select('*').order('created_at'), ob=await sb.from('calendar_outbox').select('*').order('event_date');
     if(a.error||h.error){var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Could not load your data. Reload to try again.'; return;}
-    IT=a.data||[]; HOLD=h.data||[]; FEEDS=(fd&&fd.data)||[]; OUT=(ob&&ob.data)||[]; renderAll(); loadCal();
+    IT=a.data||[]; HOLD=h.data||[]; FEEDS=(fd&&fd.data)||[]; OUT=(ob&&ob.data)||[]; renderAll(); loadCal(); notifUI();
   }
+
+  /* ---- Reminder notifications on this phone ---- */
+  var VAPID='BM6BqyiJfWQvJYugQ_9vnAuZI2-BpqYO6fSv4011q6dLNoisWskxGm1bAA2_h-ugrmHcu16xPWTBGWra36sm1sU';
+  function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+  function u8(b){var p='='.repeat((4-b.length%4)%4), r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')), o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
+  async function curSub(){try{var reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null;}catch(e){return null;}}
+  async function saveSub(sub){var j=sub.toJSON(); return sb.from('push_subs').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,name:who});}
+  async function notifUI(msg){
+    var card=document.getElementById('notif-card'), tx=document.getElementById('notif-text'), on=document.getElementById('notif-on'), te=document.getElementById('notif-test'), off=document.getElementById('notif-off');
+    if(!card) return; card.hidden=!who; if(!who) return; on.hidden=te.hidden=off.hidden=true;
+    if(!pushOK()){var ios=/iphone|ipad|ipod/i.test(navigator.userAgent); tx.textContent=ios?'To get reminders as notifications, open the dashboard from its Home Screen icon, then come back here.':'This browser cannot show notifications.'; return;}
+    if(Notification.permission==='denied'){tx.textContent='Notifications are blocked for the dashboard. Allow them in your phone settings, then come back here.'; return;}
+    var sub=Notification.permission==='granted'?await curSub():null;
+    if(sub){tx.textContent=msg||'On for this phone. Add a time to a reminder and it will buzz you then.'; te.hidden=off.hidden=false; if(!msg) saveSub(sub);}
+    else{tx.textContent=msg||'Get a notification on this phone when a reminder is due.'; on.hidden=false;}
+  }
+  document.getElementById('notif-on').addEventListener('click',async function(){
+    var b=this; b.disabled=true;
+    try{ var p=await Notification.requestPermission(); if(p!=='granted'){b.disabled=false;notifUI();return;}
+      var reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+      var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)}), r=await saveSub(sub);
+      b.disabled=false; if(r.error){notifUI('Could not save this phone. '+(r.error.message||'Try again.'));return;}
+      notifUI();
+    }catch(e){b.disabled=false;notifUI('Could not turn on notifications. '+(e&&e.message?e.message:'Try again.'));}
+  });
+  document.getElementById('notif-test').addEventListener('click',async function(){
+    var b=this; b.disabled=true; var r=await sb.functions.invoke('push',{body:{}}); b.disabled=false;
+    notifUI(r.error||!r.data||!r.data.sent?'The test did not send. Turn notifications off and on again, then retry.':'Test sent. It should arrive within a few seconds.');
+  });
+  document.getElementById('notif-off').addEventListener('click',async function(){
+    var sub=await curSub(); if(sub){await sb.from('push_subs').delete().eq('endpoint',sub.endpoint); try{await sub.unsubscribe();}catch(e){}} notifUI();
+  });
 
   function dkey(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
   function calDays(){ /* events bucketed by local day for the next 14 days */
@@ -1087,9 +1127,14 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     document.getElementById('ed-head').textContent=(it?'Edit ':'Add ')+c.name;
     field(1,c.t,it&&it.title); var nm=c.kind==='hold'||c.kind==='budget'||c.kind==='money'; field(2,c.d,it&&it.detail,nm); field(3,c.g,it&&it.tag,nm); if(c.kind==='budget')document.getElementById('ed-detail').required=false;
     var ph=document.getElementById('ed-photo'); ph.value=''; ph.hidden=document.getElementById('ed-l4').hidden=(sec!=='people');
+    var du=document.getElementById('ed-due'), isRem=/^reminders\.(today|week)$/.test(sec); du.hidden=document.getElementById('ed-l5').hidden=!isRem;
+    du.value=(isRem&&it&&it.due_at)?localDT(new Date(it.due_at)):'';
     var tg=document.getElementById('ed-tag'); tg.maxLength=c.kind==='feed'?1000:60; tg.autocapitalize=c.kind==='feed'?'off':'sentences';
     document.getElementById('ed-del').hidden=!it; ed.hidden=false; document.getElementById('ed-title').focus();
   }
+  function localDT(d){function p(n){return ('0'+n).slice(-2);}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+  function dueText(iso){var d=new Date(iso), n=new Date(), t=d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).replace(' ','');
+    var day=d.toDateString()===n.toDateString()?'today':d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}); return day+' '+t;}
   function closeEd(){ed.hidden=true;edCtx=null;}
   document.getElementById('ed-cancel').addEventListener('click',closeEd);
   ed.addEventListener('click',function(e){if(e.target===ed)closeEd();});
@@ -1116,6 +1161,9 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     } else if((cfg(c.sec).kind==='budget'||cfg(c.sec).kind==='money')&&(g===''||!isFinite(Number(g.replace(/[$,\s]/g,'')))||(d!==''&&!isFinite(Number(d.replace(/[$,\s]/g,'')))))){
       sv.disabled=false;edMsg.textContent='Amounts must be numbers, for example 850.';return;
     } else { var rec={title:t,detail:d||null,tag:g||null}, pf=document.getElementById('ed-photo').files[0];
+      if(/^reminders\.(today|week)$/.test(c.sec)){var dv=document.getElementById('ed-due').value, iso=dv?new Date(dv).toISOString():null;
+        if(dv&&isNaN(new Date(dv))){sv.disabled=false;edMsg.textContent='Pick a date and time, or clear it.';return;}
+        var was=c.it&&c.it.due_at?new Date(c.it.due_at).toISOString():null; rec.due_at=iso; if(iso!==was) rec.notified_at=null;}
       if(c.sec==='people'&&pf){ try{rec.photo=await shrink(pf);}catch(e3){sv.disabled=false;edMsg.textContent='Could not read that photo. Try another one.';return;} }
       if(c.it) r=await sb.from('items').update(rec).eq('id',c.it.id); else { rec.section=c.sec; r=await sb.from('items').insert(rec); } }
     sv.disabled=false;
