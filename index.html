@@ -116,6 +116,12 @@ details.card>summary::after{content:"";flex:none;width:9px;height:9px;border-rig
 details.card[open]>summary::after{transform:rotate(-135deg)}
 .dropbody{display:flex;flex-direction:column;gap:10px;padding-top:6px}
 .dropbody>.row:first-child{border-top:0}
+.ringwrap{position:relative;width:200px;max-width:70%;margin:4px auto 6px}
+.ringwrap:empty{display:none}
+.ringwrap svg{display:block;width:100%;height:auto}
+.ringmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 34px}
+.ringmid b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.tab[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 </style>
 </head>
@@ -128,6 +134,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     <button class="tab" role="tab" data-t="health" aria-selected="false">Health</button>
     <button class="tab" role="tab" data-t="family" aria-selected="false">Family</button>
     <button class="tab" role="tab" data-t="finance" aria-selected="false">Finance</button>
+    <button class="tab" role="tab" data-t="harry" aria-selected="false">Harry</button>
     <button class="tab" role="tab" data-t="events" aria-selected="false">Events</button>
     <button class="tab" role="tab" data-t="calendar" aria-selected="false">Calendar</button>
     <button class="tab" role="tab" data-t="reminders" aria-selected="false">Reminders</button>
@@ -222,12 +229,45 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 </section>
 
 <section id="finance" hidden>
-  <div class="tabs" role="group" aria-label="Finance views">
+  <div class="card">
+    <span class="eyebrow">This month</span>
+    <div class="ringwrap" id="budget-ring"></div>
+    <div class="sec" id="budget-sum"><div class="row"><span class="grow">Sign in to see your family budget<span class="sub">Budget figures are kept in your private database, not on this public page</span></span></div></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Income</span>
+    <div class="sec" data-sec="finance.income"><p class="note">Sign in to add income.</p></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Spending by category</span>
+    <div class="sec" data-sec="finance.budget"><p class="note">Sign in to add spending categories.</p></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Investing</span>
+    <div class="sec" data-sec="finance.invest"><p class="note">Sign in to add what you invest each month.</p></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Savings</span>
+    <div class="sec" data-sec="finance.save"><p class="note">Sign in to add what you save each month.</p></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Need to buy</span>
+    <div class="sec" data-sec="finance.buy"><p class="note">Sign in to add things you need to buy.</p></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Bills and renewals</span>
+    <div class="sec" data-sec="finance.bills">
+    <div class="row"><span class="grow">Car rego</span><span class="chip due">9 days</span></div>
+    <div class="row"><span class="grow">Home insurance</span><span class="chip">3 weeks</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="harry" hidden>
+  <div class="tabs" role="group" aria-label="Market views">
     <button class="tab sub" type="button" data-f="f-prop" aria-pressed="true">Property</button>
     <button class="tab sub" type="button" data-f="f-opp" aria-pressed="false">Opportunities</button>
     <button class="tab sub" type="button" data-f="f-watch" aria-pressed="false">My funds</button>
-    <button class="tab sub" type="button" data-f="f-bills" aria-pressed="false">Bills</button>
-    <button class="tab sub" type="button" data-f="f-budget" aria-pressed="false">Budget</button>
   </div>
   <div class="pane" id="f-prop">
   <details class="card drop" open>
@@ -344,30 +384,8 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     <p class="note">Prices show n/a because no price feed is connected to this test page.</p>
   </div>
   </div>
-  <div class="pane" id="f-bills" hidden>
-  <div class="card">
-    <span class="eyebrow">Bills and renewals</span>
-    <div class="sec" data-sec="finance.bills">
-    <div class="row"><span class="grow">Car rego</span><span class="chip due">9 days</span></div>
-    <div class="row"><span class="grow">Home insurance</span><span class="chip">3 weeks</span></div>
-    </div>
-  </div>
-  </div>
-  <div class="pane" id="f-budget" hidden>
-  <div class="card">
-    <span class="eyebrow">This month</span>
-    <div class="sec" id="budget-sum"><div class="row"><span class="grow">Sign in to see your budget<span class="sub">Budget figures are kept in your private database, not on this public page</span></span></div></div>
-  </div>
-  <div class="card">
-    <span class="eyebrow">Income</span>
-    <div class="sec" data-sec="finance.income"><p class="note">Sign in to add income.</p></div>
-  </div>
-  <div class="card">
-    <span class="eyebrow">Spending by category</span>
-    <div class="sec" data-sec="finance.budget"><p class="note">Sign in to add budget categories.</p></div>
-  </div>
-  </div>
 </section>
+
 
 <section id="events" hidden>
   <div class="card lead" id="lead-events">
@@ -462,7 +480,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 <script src="vendor/supabase.js"></script>
 <script>
 (function(){
-  var root=document.documentElement, names=['today','health','family','finance','events','calendar','reminders'];
+  var root=document.documentElement, names=['today','health','family','finance','harry','events','calendar','reminders'];
   var tabs=[].slice.call(document.querySelectorAll('.tab[data-t]'));
   function show(n){
     if(names.indexOf(n)<0) n='today';
@@ -503,7 +521,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   var SB_URL='https://bvlxryllshnaqijgsrbe.supabase.co', SB_KEY='sb_publishable_a9TlUXh-UUbuV-K78RH-MA_fX3h_svb';
   var sbtn=document.getElementById('signin'), auth=document.getElementById('auth'), fin=document.getElementById('auth-in'), fpw=document.getElementById('auth-pw'), msg=document.getElementById('auth-msg'), ttl=document.getElementById('auth-title'), sb=null, who=null;
   function say(t){msg.textContent=t||'';}
-  function paint(){if(who){sync();} sbtn.textContent=who?who:'Sign in'; fin.hidden=!!who; fpw.hidden=!who; ttl.textContent=who?'Signed in as '+who:'Sign in';}
+  function paint(){var ht=document.querySelector('.tab[data-t="harry"]'); if(ht) ht.hidden=!!who&&who!=='Harry'; if(who){sync();} sbtn.textContent=who?who:'Sign in'; fin.hidden=!!who; fpw.hidden=!who; ttl.textContent=who?'Signed in as '+who:'Sign in';}
   function busy(f,on){f.querySelector('button.go').disabled=on;}
   async function check(){
     var r=await sb.auth.getUser(); var u=r.data&&r.data.user; if(!u){who=null;paint();return false;}
@@ -549,6 +567,9 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     'reminders.repeat':{kind:'val',name:'repeating item',t:'What',d:'Note',g:'How often, for example weekly'},
     'finance.income':{kind:'money',name:'income',t:'Income source',d:'',g:'Amount per month ($)'},
     'finance.budget':{kind:'budget',name:'category',t:'Category, for example Groceries',d:'Spent so far this month ($)',g:'Budget per month ($)'},
+    'finance.invest':{kind:'money',name:'investment',t:'What, for example Index funds',d:'',g:'Amount this month ($)'},
+    'finance.save':{kind:'money',name:'saving',t:'What, for example House deposit',d:'',g:'Amount this month ($)'},
+    'finance.buy':{kind:'check',name:'item to buy',t:'Item',d:'',g:'Price, optional'},
     'people':{kind:'person',name:'person',t:'Name',d:'Next thing to do for them',g:''},
     'holdings':{kind:'hold',name:'holding',t:'Code, for example NDQ',d:'Units',g:'Purchase price'}
   };
@@ -560,13 +581,28 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   function mins(t){var m=/^\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i.exec(t||'');if(!m)return 9999;var h=+m[1]%12;if((m[3]||'').toLowerCase()==='pm')h+=12;else if(!m[3])h=+m[1];return h*60+(+(m[2]||0));}
   function num(v){var n=Number(String(v==null?'':v).replace(/[$,\s]/g,''));return isFinite(n)?n:0;}
   function renderBudget(){
-    var box=document.getElementById('budget-sum'), inc=0, bud=0, sp=0;
+    var inc=0,bud=0,sp=0,inv=0,sav=0;
     inSec('finance.income').forEach(function(x){inc+=num(x.tag);}); inSec('finance.budget').forEach(function(x){bud+=num(x.tag);sp+=num(x.detail);});
-    box.textContent='';
-    [['Income',money(inc),''],['Budgeted',money(bud),''],['Spent so far',money(sp),''],
-     ['Left to spend',money(Math.abs(bud-sp))+(bud-sp<0?' over':''),bud-sp<0?' down':''],
-     ['Income not yet budgeted',money(Math.abs(inc-bud))+(inc-bud<0?' short':''),inc-bud<0?' down':'']
-    ].forEach(function(x){var r=mk('div','row');r.appendChild(mk('span','grow',x[0]));r.appendChild(mk('span','val'+x[2],x[1]));box.appendChild(r);});
+    inSec('finance.invest').forEach(function(x){inv+=num(x.tag);}); inSec('finance.save').forEach(function(x){sav+=num(x.tag);});
+    var used=sp+inv+sav, left=inc-used, base=Math.max(inc,used), C=2*Math.PI*46, off=0, NS='http://www.w3.org/2000/svg';
+    var parts=[['Spending',sp,'var(--second)'],['Investing',inv,'var(--accent)'],['Savings',sav,'var(--text)']];
+    var wrap=document.getElementById('budget-ring'); wrap.textContent='';
+    var svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox','0 0 120 120'); svg.setAttribute('role','img');
+    svg.setAttribute('aria-label','Budget circle: spending '+money(sp)+', investing '+money(inv)+', savings '+money(sav)+', '+(left<0?'over by '+money(-left):money(left)+' left'));
+    function arc(len,col){var c=document.createElementNS(NS,'circle');c.setAttribute('cx','60');c.setAttribute('cy','60');c.setAttribute('r','46');c.setAttribute('fill','none');
+      c.setAttribute('stroke',col);c.setAttribute('stroke-width','14');c.setAttribute('stroke-dasharray',len+' '+(C-len));c.setAttribute('stroke-dashoffset',String(-off));
+      c.setAttribute('transform','rotate(-90 60 60)');svg.appendChild(c);off+=len;}
+    arc(C,'var(--line)'); off=0;
+    if(base>0) parts.forEach(function(x){if(x[1]>0)arc(C*x[1]/base,x[2]);});
+    wrap.appendChild(svg);
+    var mid=mk('div','ringmid'); mid.appendChild(mk('span','sub',left<0?'Over by':'Left this month')); mid.appendChild(mk('b',null,money(Math.abs(left)))); wrap.appendChild(mid);
+    var box=document.getElementById('budget-sum'); box.textContent='';
+    function line(label,val,sub,col,cls){var r=mk('div','row'); if(col){var d=mk('span','dot'); d.style.background=col; r.appendChild(d);}
+      var g=mk('span','grow',label); if(sub)g.appendChild(mk('span','sub',sub)); r.appendChild(g); r.appendChild(mk('span','val'+(cls||''),val)); box.appendChild(r);}
+    function pct(v){return inc>0?Math.round(v/inc*100)+'% of income':'';}
+    line('Spending',money(sp),(bud?'Budget '+money(bud)+'. ':'')+pct(sp),parts[0][2],sp>bud&&bud>0?' down':'');
+    line('Investing',money(inv),pct(inv),parts[1][2]); line('Savings',money(sav),pct(sav),parts[2][2]);
+    line(left<0?'Over by':'Left this month',money(Math.abs(left)),'',  'var(--line)', left<0?' down':''); line('Income',money(inc),'');
   }
   function money(n){return '$'+Number(n).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function addBtn(sec){var b=mk('button','add','+ Add '+cfg(sec).name);b.type='button';b.addEventListener('click',function(){openEd(sec,null);});return b;}
@@ -575,7 +611,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     if(c.kind==='check'){
       r=mk('div','row'); var l=mk('label','check'), i=document.createElement('input'); i.type='checkbox'; i.checked=!!it.done;
       i.addEventListener('change',async function(){i.disabled=true;await sb.from('items').update({done:i.checked}).eq('id',it.id);sync();});
-      l.appendChild(i); l.appendChild(mk('span',null,it.title)); r.appendChild(l);
+      l.appendChild(i); l.appendChild(mk('span',null,it.title)); r.appendChild(l); if(it.tag) r.appendChild(mk('span','val',it.tag));
       var e=mk('button','editbtn','Edit'); e.type='button'; e.setAttribute('aria-label','Edit '+it.title); e.addEventListener('click',function(){openEd(sec,it);}); r.appendChild(e);
       return r;
     }
