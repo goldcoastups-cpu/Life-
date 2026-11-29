@@ -59,6 +59,10 @@ h2{margin:0;font-family:var(--display);font-size:20px;line-height:1.2;font-weigh
 .chip.due{background:var(--second-soft)}
 .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .dot.due{background:var(--second)}
+.cdot{flex:none;width:11px;height:11px;border-radius:50%;background:#9A8F84}
+.cdot.c-family{background:#1F8A70}.cdot.c-work{background:#3B6FD4}.cdot.c-health{background:#D1495B}.cdot.c-social{background:#8E5BD0}
+.clegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+.clegend>span{display:inline-flex;align-items:center;gap:6px}.clegend .cdot{width:9px;height:9px}
 .time{flex:none;width:58px;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--hero-text);background:var(--hero-text);color:var(--hero);font:700 15px var(--body);cursor:pointer}
@@ -916,7 +920,17 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   }
   function calToday(){var d=calDays()[0];return d?d.list:[];}
   function calRow(e){var r=mk('div','row');r.appendChild(mk('span','time',e.allDay?'All day':new Date(e.start).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).replace(' ','')));
+    var c=catOf(e), d=mk('span','cdot c-'+c); d.setAttribute('role','img'); d.setAttribute('aria-label',CATS[c]); d.title=CATS[c]; r.appendChild(d);
     var g=mk('span','grow',e.title); if(e.location)g.appendChild(mk('span','sub',e.location)); r.appendChild(g); r.appendChild(mk('span','tag',e.owner||e.feed)); return r;}
+  /* What an event relates to, worked out from the words in its title (and the calendar it came from) */
+  var CATS={family:'Family',work:'Work',health:'Health',social:'Social',other:'Other'};
+  var CATRE=[['health',/\b(gym|doctor|dr|gp|dentist|physio|chiro|massage|run|workout|pilates|yoga|medical|vaccine|vaccination|immunisation|check-?up|blood|reconstitute|bpc?-?\s?157|peptide|sauna|walk|swim squad|health)\b/i],
+    ['family',/\b(family|lando|orlando|brook|mum|dad|kids?|baby|swimming|daycare|kindy|school|birthday|playgroup|grandma|grandad|nan|pop|anniversary)\b/i],
+    ['work',/\b(meeting|team|site|toolbox|pour|client|inspection|tender|handover|learning|training|call|review|induction|audit|rfi|crane|concrete|delivery|contract|invoice|da|work|office|interview|deadline)\b/i],
+    ['social',/\b(dinner|lunch|date|drinks|party|bbq|wedding|coffee|brunch|catch ?up|footy|game|movie|holiday|trip|golf|fishing)\b/i]];
+  function catOf(e){var t=(e.title||'');for(var i=0;i<CATRE.length;i++){if(CATRE[i][1].test(t))return CATRE[i][0];}
+    return /work/i.test((e.owner||'')+' '+(e.feed||''))?'work':'other';}
+  function catLegend(){var l=mk('div','clegend');Object.keys(CATS).forEach(function(k){var x=mk('span','');x.appendChild(mk('span','cdot c-'+k));x.appendChild(document.createTextNode(CATS[k]));l.appendChild(x);});return l;}
   function renderCal(){
     var fb=document.getElementById('cal-feeds'), eb=document.getElementById('cal-events'), tb=document.getElementById('today-cal');
     fb.textContent=''; eb.textContent=''; tb.textContent='';
@@ -928,6 +942,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     renderOutbox();
     if(!FEEDS.length&&!OUT.length){eb.appendChild(mk('p','note','Add an event above or link a calendar below to see events here.'));return;}
     if(calState){eb.appendChild(mk('p','note',calState));if(calState!=='Loading your calendars...')return;}
+    eb.appendChild(catLegend());
     var any=false, names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     calDays().forEach(function(d,i){if(!d.list.length)return;any=true;
       eb.appendChild(mk('div','dayhead',i===0?'Today':i===1?'Tomorrow':names[d.date.getDay()]+' '+d.date.getDate()+' '+mon[d.date.getMonth()]));
