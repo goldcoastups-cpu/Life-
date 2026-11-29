@@ -379,13 +379,13 @@ a{color:var(--accent);font-weight:600}
    {n:'Mum',next:'Call Mum by Sunday',rows:[['Weekly call','Last call 6 days ago'],['Visit','Nothing planned']],dates:[['Birthday','3 weeks']]},
    {n:'Dad',next:'Nothing needed right now',rows:[['Weekly call','Last call 3 days ago']],dates:[['Birthday','7 months']]}
   ];
-  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-  function fill(id,items,val){var box=document.getElementById(id);box.textContent='';items.forEach(function(it){var r=el('div','row'),g=el('span','grow',it[0]);
-    if(val){r.appendChild(g);r.appendChild(el('span','val',it[1]));}else{g.appendChild(el('span','sub',it[1]));r.appendChild(g);}box.appendChild(r);});}
+  function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+  function fill(id,items,val){var box=document.getElementById(id);box.textContent='';items.forEach(function(it){var r=mk('div','row'),g=mk('span','grow',it[0]);
+    if(val){r.appendChild(g);r.appendChild(mk('span','val',it[1]));}else{g.appendChild(mk('span','sub',it[1]));r.appendChild(g);}box.appendChild(r);});}
   var pb=document.getElementById('people');
   function pick(i){var p=P[i];[].slice.call(pb.children).forEach(function(b,j){b.setAttribute('aria-pressed',j===i?'true':'false');});
     document.getElementById('p-eyebrow').textContent='Next for '+p.n;document.getElementById('p-next').textContent=p.next;fill('p-rows',p.rows,false);fill('p-dates',p.dates,true);}
-  P.forEach(function(p,i){var b=el('button','person');b.type='button';b.appendChild(el('span','avatar',p.n.charAt(0)));b.appendChild(document.createTextNode(p.n));b.addEventListener('click',function(){pick(i);});pb.appendChild(b);});
+  P.forEach(function(p,i){var b=mk('button','person');b.type='button';b.appendChild(mk('span','avatar',p.n.charAt(0)));b.appendChild(document.createTextNode(p.n));b.addEventListener('click',function(){pick(i);});pb.appendChild(b);});
   pick(0);
 
   var fb=[].slice.call(document.querySelectorAll('[data-f]'));
