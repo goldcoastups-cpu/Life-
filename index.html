@@ -91,7 +91,8 @@ a{color:var(--accent);font-weight:600}
 .auth .go{min-height:48px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:700 16px var(--body);cursor:pointer}
 .auth .go[disabled]{opacity:.6}
 .auth .msg{font-size:14px;margin:0;color:var(--second);font-weight:600}
-.auth[hidden]{display:none}
+.auth form{display:flex;flex-direction:column;gap:10px}
+.auth[hidden],.auth form[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 </style>
 </head>
@@ -113,12 +114,12 @@ a{color:var(--accent);font-weight:600}
 <main>
 <div class="card auth" id="auth" hidden>
   <span class="eyebrow">Sign in</span>
-  <form id="auth-email" style="display:flex;flex-direction:column;gap:10px">
+  <form id="auth-email">
     <label for="email">Your email</label>
     <input id="email" type="email" autocomplete="email" inputmode="email" required placeholder="name@example.com">
     <button class="go" type="submit">Email me a code</button>
   </form>
-  <form id="auth-code" hidden style="display:flex;flex-direction:column;gap:10px">
+  <form id="auth-code" hidden>
     <label for="code">Code from the email</label>
     <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="123456">
     <button class="go" type="submit">Sign in</button>
