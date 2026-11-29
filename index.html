@@ -127,6 +127,10 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 .sec>.dayhead:first-child{margin-top:0}
 .dayhead+.row{border-top:0}
 .sub.bad{color:var(--second);font-weight:600}
+.avatar{overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.ed input[type=file]{padding:10px 14px;font-size:15px}
+.ed input[hidden],.ed label[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 </style>
 </head>
@@ -136,13 +140,13 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   <div class="top"><div><h1>Family Dashboard</h1><span class="date">Harry, Brook and Lando</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><button class="signin" type="button" id="signin">Sign in</button><span class="date" id="date">Today</span></div></div>
   <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" data-t="today" aria-selected="true">Today</button>
+    <button class="tab" role="tab" data-t="calendar" aria-selected="false">Calendar</button>
+    <button class="tab" role="tab" data-t="reminders" aria-selected="false">Reminders</button>
     <button class="tab" role="tab" data-t="health" aria-selected="false">Health</button>
     <button class="tab" role="tab" data-t="family" aria-selected="false">Family</button>
     <button class="tab" role="tab" data-t="finance" aria-selected="false">Finance</button>
     <button class="tab" role="tab" data-t="harry" aria-selected="false">Harry</button>
     <button class="tab" role="tab" data-t="events" aria-selected="false">Events</button>
-    <button class="tab" role="tab" data-t="calendar" aria-selected="false">Calendar</button>
-    <button class="tab" role="tab" data-t="reminders" aria-selected="false">Reminders</button>
   </div>
 </header>
 
@@ -482,6 +486,8 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     <input id="ed-detail" type="text" maxlength="300" autocomplete="off">
     <label for="ed-tag" id="ed-l3">When</label>
     <input id="ed-tag" type="text" maxlength="60" autocomplete="off">
+    <label for="ed-photo" id="ed-l4" hidden>Photo, optional</label>
+    <input id="ed-photo" type="file" accept="image/*" hidden>
     <p class="msg" id="ed-msg" role="status"></p>
     <div class="actions">
       <button class="go" type="submit" id="ed-save">Save</button>
@@ -655,7 +661,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     if(!ppl.some(function(x){return x.id===selP;})) selP=ppl.length?ppl[0].id:null;
     box.textContent='';
     ppl.forEach(function(pn){var b=mk('button','person');b.type='button';b.setAttribute('aria-pressed',pn.id===selP?'true':'false');
-      b.appendChild(mk('span','avatar',pn.title.charAt(0).toUpperCase()));b.appendChild(document.createTextNode(pn.title));
+      var av=mk('span','avatar',pn.photo?null:pn.title.charAt(0).toUpperCase()); if(pn.photo){var im=document.createElement('img');im.src=pn.photo;im.alt='';av.appendChild(im);} b.appendChild(av);b.appendChild(document.createTextNode(pn.title));
       b.addEventListener('click',function(){selP=pn.id;renderFamily();});box.appendChild(b);});
     var plus=mk('button','person');plus.type='button';plus.appendChild(mk('span','avatar','+'));plus.appendChild(document.createTextNode('Add'));
     plus.addEventListener('click',function(){openEd('people',null);});box.appendChild(plus);
@@ -746,6 +752,8 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     else{calState='';CALEV=r.data.events||[];CALPROB=r.data.problems||[];}
     renderCal(); renderLeads();
   }
+  function shrink(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var n=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=192;
+      c.getContext('2d').drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,192,192);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.8));};im.onerror=function(){URL.revokeObjectURL(u);no(new Error('bad image'));};im.src=u;});}
   var ed=document.getElementById('ed'), edMsg=document.getElementById('ed-msg');
   function field(n,label,val,num){var l=document.getElementById('ed-l'+n), i=document.getElementById(['','ed-title','ed-detail','ed-tag'][n]);
     l.hidden=i.hidden=!label; l.textContent=label; i.value=val||''; i.inputMode=num?'decimal':'text'; i.required=(n===1)||!!num&&!!label;}
@@ -753,6 +761,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     var c=cfg(sec); edCtx={sec:sec,it:it}; edMsg.textContent='';
     document.getElementById('ed-head').textContent=(it?'Edit ':'Add ')+c.name;
     field(1,c.t,it&&it.title); var nm=c.kind==='hold'||c.kind==='budget'||c.kind==='money'; field(2,c.d,it&&it.detail,nm); field(3,c.g,it&&it.tag,nm); if(c.kind==='budget')document.getElementById('ed-detail').required=false;
+    var ph=document.getElementById('ed-photo'); ph.value=''; ph.hidden=document.getElementById('ed-l4').hidden=(sec!=='people');
     var tg=document.getElementById('ed-tag'); tg.maxLength=c.kind==='feed'?1000:60; tg.autocapitalize=c.kind==='feed'?'off':'sentences';
     document.getElementById('ed-del').hidden=!it; ed.hidden=false; document.getElementById('ed-title').focus();
   }
@@ -777,8 +786,9 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
       if(!r.error&&c.it&&c.it.id!==code) r=await sb.from('holdings').delete().eq('code',c.it.id);
     } else if((cfg(c.sec).kind==='budget'||cfg(c.sec).kind==='money')&&(g===''||!isFinite(Number(g.replace(/[$,\s]/g,'')))||(d!==''&&!isFinite(Number(d.replace(/[$,\s]/g,'')))))){
       sv.disabled=false;edMsg.textContent='Amounts must be numbers, for example 850.';return;
-    } else if(c.it){ r=await sb.from('items').update({title:t,detail:d||null,tag:g||null}).eq('id',c.it.id); }
-    else { r=await sb.from('items').insert({section:c.sec,title:t,detail:d||null,tag:g||null}); }
+    } else { var rec={title:t,detail:d||null,tag:g||null}, pf=document.getElementById('ed-photo').files[0];
+      if(c.sec==='people'&&pf){ try{rec.photo=await shrink(pf);}catch(e3){sv.disabled=false;edMsg.textContent='Could not read that photo. Try another one.';return;} }
+      if(c.it) r=await sb.from('items').update(rec).eq('id',c.it.id); else { rec.section=c.sec; r=await sb.from('items').insert(rec); } }
     sv.disabled=false;
     if(r.error){edMsg.textContent='Could not save. '+(r.error.message||'Try again.');return;}
     closeEd(); sync();
