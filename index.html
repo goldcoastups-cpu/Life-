@@ -131,6 +131,15 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .ed input[type=file]{padding:10px 14px;font-size:15px}
 .ed input[hidden],.ed label[hidden]{display:none}
+.who{display:flex;gap:8px;overflow-x:auto;padding:2px 0 2px;scrollbar-width:none}
+.who::-webkit-scrollbar{display:none}
+.who[hidden]{display:none}
+.who button{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 6px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 15px var(--body);cursor:pointer}
+.who button .avatar{width:36px;height:36px;font-size:14px}
+.who button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#fff}
+.mecards{display:flex;flex-direction:column;gap:14px}
+.mecards:empty{display:none}
+.card[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 </style>
 </head>
@@ -138,6 +147,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 <div class="wrap">
 <header>
   <div class="top"><div><h1>Family Dashboard</h1><span class="date">Harry, Brook and Lando</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><button class="signin" type="button" id="signin">Sign in</button><span class="date" id="date">Today</span></div></div>
+  <div class="who" id="who" role="group" aria-label="Whose view" hidden></div>
   <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" data-t="today" aria-selected="true">Today</button>
     <button class="tab" role="tab" data-t="calendar" aria-selected="false">Calendar</button>
@@ -193,7 +203,8 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     <div class="row"><span class="time">6:30pm</span><span class="grow">Dinner booking</span></div>
     </div>
   </div>
-  <div class="card">
+  <div class="mecards" id="me-cards"></div>
+  <div class="card" id="today-markets">
     <span class="eyebrow">Markets</span>
     <div class="row"><span class="grow">Index funds<span class="sub">Summary appears here once prices are connected</span></span><span class="val">n/a</span></div>
   </div>
@@ -588,8 +599,8 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     'events.prep':{kind:'check',name:'prep task',t:'Task',d:'',g:''},
     'events.upcoming':{kind:'val',name:'event',t:'Event',d:'Note',g:'When, for example 12 days'},
     'calendar.clash':{kind:'val',name:'clash',t:'What clashes',d:'Note',g:''},
-    'reminders.today':{kind:'check',name:'reminder',t:'Reminder',d:'',g:''},
-    'reminders.week':{kind:'check',name:'reminder',t:'Reminder',d:'',g:''},
+    'reminders.today':{kind:'check',name:'reminder',t:'Reminder',d:'',g:'Who: a name, or leave empty for everyone'},
+    'reminders.week':{kind:'check',name:'reminder',t:'Reminder',d:'',g:'Who: a name, or leave empty for everyone'},
     'reminders.repeat':{kind:'val',name:'repeating item',t:'What',d:'Note',g:'How often, for example weekly'},
     'finance.income':{kind:'money',name:'income',t:'Income source',d:'',g:'Amount per month ($)'},
     'finance.budget':{kind:'budget',name:'category',t:'Category, for example Groceries',d:'Spent so far this month ($)',g:'Budget per month ($)'},
@@ -691,10 +702,12 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     box.appendChild(addBtn('holdings'));
   }
   function renderLeads(){
-    var lt=document.getElementById('lead-today'), fromToday=inSec('reminders.today').filter(function(x){return !x.done;}), open=fromToday.concat(inSec('reminders.week').filter(function(x){return !x.done;}));
+    var P=meP(), about=P&&!viewOf(P), allOpen=inSec('reminders.today').concat(inSec('reminders.week')).filter(function(x){return !x.done;});
+    var lt=document.getElementById('lead-today'), open=P&&!about?allOpen.filter(function(x){return mine(x.tag,P);}):allOpen;
     var a=lt.querySelector('.actions'); if(!a){a=mk('div','actions');lt.appendChild(a);} a.textContent='';
-    lt.querySelector('.eyebrow').textContent='Needs you now';
-    if(open.length){var it=open[0]; lt.querySelector('h2').textContent=it.title;
+    lt.querySelector('.eyebrow').textContent=about?P.title+' today':'Needs you now'+(P?', '+P.title:'');
+    if(about){var te=calToday().filter(function(e){return mine(e.owner,P);});lt.querySelector('h2').textContent=te.length?te[0].title:'Nothing scheduled today';}
+    else if(open.length){var it=open[0]; lt.querySelector('h2').textContent=it.title;
       var d=mk('button','btn','Mark done');d.type='button';d.addEventListener('click',async function(){d.disabled=true;await sb.from('items').update({done:true}).eq('id',it.id);sync();});a.appendChild(d);
       if(it.section==='reminders.today'){var z=mk('button','btn ghost','Move to this week');z.type='button';z.addEventListener('click',async function(){z.disabled=true;await sb.from('items').update({section:'reminders.week'}).eq('id',it.id);sync();});a.appendChild(z);}
     } else { lt.querySelector('h2').textContent='All clear for now';
@@ -703,14 +716,15 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     le.querySelector('.eyebrow').textContent=ev.length?('Next event'+(ev[0].tag?', '+ev[0].tag:'')):'Next event';
     le.querySelector('h2').textContent=ev.length?ev[0].title:'Nothing coming up';
     var sub={family:inSec('people').length+' people',health:inSec('health.checkups').length+' check-ups',finance:inSec('finance.bills').length+' bills',
-      events:ev.length?ev[0].title:'Nothing coming up',calendar:(inSec('today.schedule').length+calToday().length)+' today',reminders:open.length+' open'};
+      events:ev.length?ev[0].title:'Nothing coming up',calendar:(inSec('today.schedule').length+calToday().length)+' today',reminders:allOpen.length+' open'};
     [].slice.call(document.querySelectorAll('.tile')).forEach(function(t){var k=t.dataset.go;t.querySelector('small').textContent=sub[k];
-      t.querySelector('.dot').className='dot'+((k==='reminders'&&open.length)?' due':'');});
+      t.querySelector('.dot').className='dot'+((k==='reminders'&&allOpen.length)?' due':'');});
+    renderMe();
   }
   function renderAll(){
     [].slice.call(document.querySelectorAll('[data-sec]')).forEach(function(b){if(b.id!=='p-rows'&&b.id!=='p-dates')renderSec(b);});
-    renderFamily(); holdings(); renderLeads(); renderBudget(); renderCal();
-    var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Signed in. Tap any item to change it.';
+    renderWho(); renderFamily(); holdings(); renderLeads(); renderBudget(); renderCal();
+    var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Signed in. Tap any item to change it.'; var tm=document.getElementById('today-markets'); if(tm) tm.hidden=true;
   }
   async function sync(){
     if(!sb||!who) return;
@@ -772,7 +786,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
       eb.appendChild(mk('div','dayhead',i===0?'Today':i===1?'Tomorrow':names[d.date.getDay()]+' '+d.date.getDate()+' '+mon[d.date.getMonth()]));
       d.list.forEach(function(e){eb.appendChild(calRow(e));});});
     if(!any&&!calState) eb.appendChild(mk('p','note','Nothing in the next 14 days.'));
-    calToday().forEach(function(e){tb.appendChild(calRow(e));});
+    var Pm=meP(); calToday().filter(function(e){return !Pm||mine(e.owner,Pm);}).forEach(function(e){tb.appendChild(calRow(e));});
   }
   async function loadCal(){
     if(!FEEDS.length){CALEV=[];CALPROB=[];calState='';renderCal();renderLeads();return;}
@@ -784,6 +798,47 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   }
   function shrink(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var n=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=192;
       c.getContext('2d').drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,192,192);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.8));};im.onerror=function(){URL.revokeObjectURL(u);no(new Error('bad image'));};im.src=u;});}
+
+  /* ---- One view per person: the name buttons change what Today shows ---- */
+  var ME=null; try{ME=localStorage.getItem('fd-me');}catch(e){}
+  var VIEWS={harry:{work:true,money:true,budget:true},brook:{kids:true,buy:true,budget:true}};
+  function viewOf(pn){return VIEWS[pn.title.trim().toLowerCase()]||null;}
+  function meP(){var ppl=inSec('people'); if(!ppl.length) return null;
+    return ppl.filter(function(x){return x.id===ME;})[0]||ppl.filter(function(x){return who&&x.title.trim().toLowerCase()===who.toLowerCase();})[0]||ppl[0];}
+  function mine(owner,pn){var o=(owner||'').trim().toLowerCase(), n=pn.title.trim().toLowerCase();
+    return !o||o.indexOf(n)>=0||['family','everyone','all','shared','added','syncing'].indexOf(o)>=0;}
+  function renderWho(){
+    var w=document.getElementById('who'), ppl=inSec('people'), cur=meP(); w.textContent=''; w.hidden=!ppl.length;
+    ppl.forEach(function(pn){var b=mk('button');b.type='button';b.setAttribute('aria-pressed',cur&&pn.id===cur.id?'true':'false');
+      var av=mk('span','avatar',pn.photo?null:pn.title.charAt(0).toUpperCase()); if(pn.photo){var im=document.createElement('img');im.src=pn.photo;im.alt='';av.appendChild(im);}
+      b.appendChild(av);b.appendChild(document.createTextNode(pn.title));
+      b.addEventListener('click',function(){ME=pn.id;try{localStorage.setItem('fd-me',pn.id);}catch(e){} renderAll();});w.appendChild(b);});
+  }
+  function meCard(title){var c=mk('div','card');c.appendChild(mk('span','eyebrow',title));var b=mk('div','sec');c.appendChild(b);document.getElementById('me-cards').appendChild(c);return b;}
+  function plain(a,b,c){var r=mk('div','row');var g=mk('span','grow',a);if(b)g.appendChild(mk('span','sub',b));r.appendChild(g);if(c)r.appendChild(mk('span','val',c));return r;}
+  function renderMe(){
+    var box=document.getElementById('me-cards'); box.textContent=''; var P=meP(); if(!P) return; var v=viewOf(P), name=P.title, days=calDays(), dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    if(v&&v.work){var w=meCard('Work, next three days'),n=0;
+      days.slice(1,4).forEach(function(d){d.list.filter(function(e){return /work/i.test(e.owner||'')&&mine((e.owner||'').replace(/work/ig,'').trim(),P);}).forEach(function(e){var r=calRow(e);r.removeChild(r.lastChild);r.insertBefore(mk('span','tag',dn[d.date.getDay()]),r.firstChild);w.appendChild(r);n++;});});
+      if(!n) w.appendChild(mk('p','note','No work events found. Link your work calendar and set its "Whose" to "'+name+' work".'));}
+    if(v&&v.money){var m=meCard('Your money'),tot=0;HOLD.forEach(function(h){tot+=Number(h.units)*Number(h.purchase_price);});
+      m.appendChild(plain('Holdings',HOLD.map(function(h){return h.code;}).join(', ')||'None added yet',HOLD.length?money(tot)+' cost':''));
+      var jb=mk('button','add','Open markets and holdings');jb.type='button';jb.addEventListener('click',function(){location.hash='harry';show('harry');window.scrollTo(0,0);});m.appendChild(jb);}
+    if(v&&v.kids){inSec('people').filter(function(x){return !viewOf(x)&&x.id!==P.id;}).forEach(function(k){var kc=meCard(k.title+' today'),kn=0;
+      days[0].list.filter(function(e){return (e.owner||'').toLowerCase().indexOf(k.title.toLowerCase())>=0;}).forEach(function(e){kc.appendChild(calRow(e));kn++;});
+      inSec('p.'+k.id+'.open').slice(0,3).forEach(function(it){kc.appendChild(plain(it.title,it.detail));kn++;});
+      if(!kn) kc.appendChild(mk('p','note','Nothing for '+k.title+' today.'));});}
+    if(v&&v.buy){var nb=meCard('Need to buy'),bl=inSec('finance.buy').filter(function(x){return !x.done;});
+      if(!bl.length) nb.appendChild(mk('p','note','Nothing on the list.')); bl.slice(0,6).forEach(function(it){nb.appendChild(rowFor('finance.buy',it));}); nb.appendChild(addBtn('finance.buy'));}
+    if(v&&v.budget){var inc=0,used=0;inSec('finance.income').forEach(function(x){inc+=num(x.tag);});inSec('finance.budget').forEach(function(x){used+=num(x.detail);});
+      inSec('finance.invest').forEach(function(x){used+=num(x.tag);});inSec('finance.save').forEach(function(x){used+=num(x.tag);});
+      meCard('Family budget').appendChild(plain(inc-used<0?'Over this month':'Left this month','Shared budget',money(Math.abs(inc-used))));}
+    if(!v){var oc=meCard('Open for '+name),ol=inSec('p.'+P.id+'.open'); if(!ol.length) oc.appendChild(mk('p','note','Nothing open.')); ol.forEach(function(it){oc.appendChild(rowFor('p.'+P.id+'.open',it));}); oc.appendChild(addBtn('p.'+P.id+'.open'));
+      var dc=meCard('Key dates for '+name),dl=inSec('p.'+P.id+'.dates'); if(!dl.length) dc.appendChild(mk('p','note','No dates yet.')); dl.forEach(function(it){dc.appendChild(rowFor('p.'+P.id+'.dates',it));}); dc.appendChild(addBtn('p.'+P.id+'.dates'));}
+    var rem=inSec('reminders.today').concat(inSec('reminders.week')).filter(function(x){return !x.done&&(v?mine(x.tag,P):(x.title.toLowerCase().indexOf(name.toLowerCase())>=0||(x.tag||'').toLowerCase().indexOf(name.toLowerCase())>=0));});
+    var rc=meCard(v?'Your reminders':'Reminders about '+name); if(!rem.length) rc.appendChild(mk('p','note','Nothing open.'));
+    rem.slice(0,6).forEach(function(it){rc.appendChild(rowFor(it.section,it));}); if(v) rc.appendChild(addBtn('reminders.today'));
+  }
   var ed=document.getElementById('ed'), edMsg=document.getElementById('ed-msg');
   function field(n,label,val,num){var l=document.getElementById('ed-l'+n), i=document.getElementById(['','ed-title','ed-detail','ed-tag'][n]);
     l.hidden=i.hidden=!label; l.textContent=label; i.type=(edKind==='event'&&n===2)?'date':(edKind==='event'&&n===3)?'time':'text'; i.value=val||''; i.inputMode=num?'decimal':'text'; i.required=(n===1)||!!num&&!!label;}
