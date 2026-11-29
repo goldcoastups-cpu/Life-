@@ -85,13 +85,20 @@ a{color:var(--accent);font-weight:600}
 .person{flex:none;min-width:64px;min-height:76px;background:transparent;border:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 13px var(--body);color:var(--text);cursor:pointer;border-radius:12px}
 .person .avatar{width:48px;height:48px}
 .person[aria-pressed="true"] .avatar{background:var(--accent);color:#fff}
+.signin{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 14px var(--body);cursor:pointer;flex:none}
+.auth input{min-height:48px;border-radius:12px;border:1px solid var(--muted);padding:0 14px;font:500 17px var(--body);color:var(--text);background:var(--surface);width:100%}
+.auth label{font-size:14px;font-weight:600}
+.auth .go{min-height:48px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:700 16px var(--body);cursor:pointer}
+.auth .go[disabled]{opacity:.6}
+.auth .msg{font-size:14px;margin:0;color:var(--second);font-weight:600}
+.auth[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div class="top"><div><h1>Life Dashboard</h1><span class="date">Harry, Brook and Lando</span></div><span class="date" id="date">Today</span></div>
+  <div class="top"><div><h1>Life Dashboard</h1><span class="date">Harry, Brook and Lando</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><button class="signin" type="button" id="signin">Sign in</button><span class="date" id="date">Today</span></div></div>
   <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" data-t="today" aria-selected="true">Today</button>
     <button class="tab" role="tab" data-t="health" aria-selected="false">Health</button>
@@ -104,6 +111,20 @@ a{color:var(--accent);font-weight:600}
 </header>
 
 <main>
+<div class="card auth" id="auth" hidden>
+  <span class="eyebrow">Sign in</span>
+  <form id="auth-email" style="display:flex;flex-direction:column;gap:10px">
+    <label for="email">Your email</label>
+    <input id="email" type="email" autocomplete="email" inputmode="email" required placeholder="name@example.com">
+    <button class="go" type="submit">Email me a code</button>
+  </form>
+  <form id="auth-code" hidden style="display:flex;flex-direction:column;gap:10px">
+    <label for="code">Code from the email</label>
+    <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="123456">
+    <button class="go" type="submit">Sign in</button>
+  </form>
+  <p class="msg" id="auth-msg" role="status"></p>
+</div>
 <p class="note">Items are examples, except the dated Finance news.</p>
 
 <section id="today">
@@ -330,6 +351,7 @@ a{color:var(--accent);font-weight:600}
 </main>
 </div>
 
+<script src="vendor/supabase.js"></script>
 <script>
 (function(){
   var root=document.documentElement, names=['today','health','family','finance','events','calendar','reminders'];
@@ -368,6 +390,39 @@ a{color:var(--accent);font-weight:600}
 
   var fb=[].slice.call(document.querySelectorAll('[data-f]'));
   fb.forEach(function(b){b.addEventListener('click',function(){fb.forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',on?'true':'false');document.getElementById(x.dataset.f).hidden=!on;});});});
+
+  /* Sign-in: optional for now. Emailed one-time code, then a member-list check. */
+  var SB_URL='https://bvlxryllshnaqijgsrbe.supabase.co', SB_KEY='sb_publishable_a9TlUXh-UUbuV-K78RH-MA_fX3h_svb';
+  var sbtn=document.getElementById('signin'), auth=document.getElementById('auth'), fe=document.getElementById('auth-email'), fc=document.getElementById('auth-code'), msg=document.getElementById('auth-msg'), sb=null, who=null, pendingEmail='';
+  function say(t){msg.textContent=t||'';}
+  function paint(){sbtn.textContent=who?'Sign out '+who:'Sign in';}
+  function busy(f,on){f.querySelector('button').disabled=on;}
+  async function check(){
+    var r=await sb.auth.getUser(); var u=r.data&&r.data.user; if(!u){who=null;paint();return;}
+    var m=await sb.from('members').select('name').eq('email',(u.email||'').toLowerCase());
+    if(m.error){say('Could not check the member list. Try again.');return;}
+    if(!m.data||!m.data.length){await sb.auth.signOut();who=null;paint();auth.hidden=false;say('That email is not on the member list.');return;}
+    who=m.data[0].name;paint();auth.hidden=true;say('');
+  }
+  try{ if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);check();} }catch(e){sb=null;}
+  sbtn.addEventListener('click',async function(){
+    if(!sb){auth.hidden=false;say('Sign-in could not load. Check your connection and reload.');return;}
+    if(who){await sb.auth.signOut();who=null;paint();return;}
+    auth.hidden=!auth.hidden; if(!auth.hidden) document.getElementById('email').focus();
+  });
+  fe.addEventListener('submit',async function(e){e.preventDefault(); if(!sb)return; say(''); busy(fe,true);
+    pendingEmail=document.getElementById('email').value.trim().toLowerCase();
+    var r=await sb.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+    busy(fe,false);
+    if(r.error){say(r.error.message||'Could not send the code. Wait a minute and try again.');return;}
+    fe.hidden=true;fc.hidden=false;say('Code sent to '+pendingEmail+'. It can take a minute.');document.getElementById('code').focus();
+  });
+  fc.addEventListener('submit',async function(e){e.preventDefault(); say(''); busy(fc,true);
+    var r=await sb.auth.verifyOtp({email:pendingEmail,token:document.getElementById('code').value.trim(),type:'email'});
+    busy(fc,false);
+    if(r.error){say('That code did not work. Check it, or reload and ask for a new one.');return;}
+    fc.hidden=true;fe.hidden=false;document.getElementById('code').value='';await check();
+  });
 
   [].slice.call(document.querySelectorAll('[data-done]')).forEach(function(b){b.addEventListener('click',function(){
     var c=b.closest('.card'); c.querySelector('h2').textContent='All clear for now'; c.querySelector('.eyebrow').textContent='Done'; c.querySelector('.actions').remove();});});
