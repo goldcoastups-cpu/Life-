@@ -120,8 +120,8 @@ a{color:var(--accent);font-weight:600}
     <button class="go" type="submit">Email me a code</button>
   </form>
   <form id="auth-code" hidden>
-    <label for="code">Code from the email</label>
-    <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="123456">
+    <label for="code">Code from the email, or the copied sign-in link</label>
+    <input id="code" type="text" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" required placeholder="123456 or https://...">
     <button class="go" type="submit">Sign in</button>
   </form>
   <p class="msg" id="auth-msg" role="status"></p>
@@ -416,10 +416,19 @@ a{color:var(--accent);font-weight:600}
     var r=await sb.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
     busy(fe,false);
     if(r.error){say(r.error.message||'Could not send the code. Wait a minute and try again.');return;}
-    fe.hidden=true;fc.hidden=false;say('Code sent to '+pendingEmail+'. It can take a minute.');document.getElementById('code').focus();
+    fe.hidden=true;fc.hidden=false;say('Email sent to '+pendingEmail+'. It can take a minute. If it has no code, press and hold the link, copy it, and paste it here.');document.getElementById('code').focus();
   });
   fc.addEventListener('submit',async function(e){e.preventDefault(); say(''); busy(fc,true);
-    var r=await sb.auth.verifyOtp({email:pendingEmail,token:document.getElementById('code').value.trim(),type:'email'});
+    var raw=document.getElementById('code').value.trim(), r;
+    if(/^https?:\/\//i.test(raw)){
+      /* A pasted sign-in link: pull the one-time token out of it. */
+      var th='', ty='email';
+      try{var u=new URL(raw); th=u.searchParams.get('token_hash')||u.searchParams.get('token')||''; ty=u.searchParams.get('type')||'email';}catch(e2){}
+      if(!th){busy(fc,false);say('That link has no sign-in token in it. Copy the whole link from the email.');return;}
+      r=await sb.auth.verifyOtp({token_hash:th,type:ty});
+    }else{
+      r=await sb.auth.verifyOtp({email:pendingEmail,token:raw.replace(/\s+/g,''),type:'email'});
+    }
     busy(fc,false);
     if(r.error){say('That code did not work. Check it, or reload and ask for a new one.');return;}
     fc.hidden=true;fe.hidden=false;document.getElementById('code').value='';await check();
