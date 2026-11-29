@@ -149,6 +149,50 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 .card[hidden]{display:none}
 .lookbtn{width:44px;padding:0;display:grid;place-items:center}
 .top>div:first-child{min-width:0}
+.wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.duo .wxcard{align-items:center;text-align:center;justify-content:center;gap:4px;padding:14px 10px}
+.duo .wxcard svg{width:56px;height:56px;overflow:visible}
+.duo .wxcard .big{font-size:38px;font-weight:700}
+.duo .wxchip{margin-top:6px}
+.mcal{padding:12px 10px;gap:8px}
+.mtitle{background:none;border:0;font:600 14px var(--body);color:var(--text);cursor:pointer;min-height:28px;padding:0}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 0;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.mgrid .mh{font-size:10px;color:var(--muted);padding-bottom:2px}
+.mgrid .md{position:relative;height:24px;line-height:24px;border-radius:8px}
+.mgrid .md.on{background:var(--accent);color:#fff;font-weight:700}
+.mgrid .md.ev::after{content:"";position:absolute;left:50%;bottom:1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--second)}
+.mgrid .md.on.ev::after{background:#fff}
+.glance{display:grid;gap:6px;text-align:center}
+.gcell{border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gcell.on{background:var(--inset)}
+.gcell span{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--label);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcell b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+#today>.wxsrc{color:var(--muted);align-self:center}
+.nav{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(544px,calc(100% - 16px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--hero);border-radius:18px;padding:6px 4px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.navb{min-height:52px;background:none;border:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px var(--body);color:var(--hero-text);opacity:.62;cursor:pointer}
+.navb svg{width:22px;height:22px}
+.navb[aria-selected="true"],.navb[aria-current="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.navb:focus-visible,.morebtn:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.more{position:fixed;z-index:14;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(544px,calc(100% - 16px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 14px 30px -12px rgba(0,0,0,.45)}
+.more[hidden]{display:none}
+.morebtn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:600 15px var(--body);cursor:pointer}
+.morebtn[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.morebtn[hidden]{display:none}
+.cchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cchips::-webkit-scrollbar{display:none}
+.cchips button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:600 14px var(--body);cursor:pointer}
+.cchips button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--surface)}
+.chead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px}
+.cnum{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.cchg{font-size:14px;font-weight:600;color:var(--muted)}
+.cwrap{position:relative;margin-top:6px}
+.cwrap svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.ctip{position:absolute;top:-6px;width:120px;text-align:center;font-size:12px;font-weight:600;padding:4px 6px;border-radius:8px;background:var(--text);color:var(--surface);pointer-events:none}
+.ctip[hidden]{display:none}
+.cdet{margin-top:4px}
+.cdet summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer}
+.hl{color:var(--text);font-weight:600;text-decoration-color:var(--line)}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 .pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .pick button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 14px var(--body);cursor:pointer}
@@ -206,16 +250,6 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 <header>
   <div class="top"><div><h1 id="hello">Family Dashboard</h1><span class="date" id="hello-sub">Mum, Dad and Orlando</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div style="display:flex;gap:6px"><button class="signin lookbtn" type="button" id="lookbtn" aria-label="Switch to the Stone look"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button><button class="signin" type="button" id="signin">Sign in</button></div><span class="date" id="date">Today</span></div></div>
   <div class="who" id="who" role="group" aria-label="Whose view" hidden></div>
-  <div class="tabs" role="tablist" aria-label="Sections">
-    <button class="tab" role="tab" data-t="today" aria-selected="true">Today</button>
-    <button class="tab" role="tab" data-t="calendar" aria-selected="false">Calendar</button>
-    <button class="tab" role="tab" data-t="reminders" aria-selected="false">Reminders</button>
-    <button class="tab" role="tab" data-t="health" aria-selected="false">Health</button>
-    <button class="tab" role="tab" data-t="family" aria-selected="false">Family</button>
-    <button class="tab" role="tab" data-t="finance" aria-selected="false">Finance</button>
-    <button class="tab" role="tab" data-t="harry" aria-selected="false">Markets</button>
-    <button class="tab" role="tab" data-t="events" aria-selected="false">Events</button>
-  </div>
 </header>
 
 <main>
@@ -239,28 +273,33 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 <p class="note" id="ex-note">Items are examples until you sign in. Finance news is a dated snapshot.</p>
 
 <section id="today">
-  <div class="card lead wxcard" id="wxcard" data-wx="sun" hidden>
-    <div class="rain" id="rain" aria-hidden="true"></div><div class="flash" aria-hidden="true"></div>
-    <div class="wxtop"><span class="eyebrow">Gold Coast today</span><span class="wxchip" id="wx-chip"></span></div>
-    <div class="wx">
+  <div class="duo">
+    <div class="card lead wxcard" id="wxcard" data-wx="sun">
+      <div class="rain" id="rain" aria-hidden="true"></div><div class="flash" aria-hidden="true"></div>
       <svg class="wxi" id="wx-icon" viewBox="0 0 64 64" aria-hidden="true"></svg>
-      <div><div class="big" id="wx-temp"></div><div class="wxsub" id="wx-desc"></div></div>
+      <div class="big" id="wx-temp">--</div>
+      <div class="wxsub" id="wx-desc">Gold Coast weather</div>
+      <div class="wxsub" id="wx-hilo"></div>
+      <span class="wxchip" id="wx-chip"></span>
     </div>
-    <div class="strip" id="wx-strip"></div>
-    <a class="wxsrc" href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+    <div class="card mcal" id="mcal"></div>
   </div>
-  <div class="card lead" id="lead-today">
-    <span class="eyebrow">Needs you now</span>
-    <h2>School note is due tomorrow</h2>
-    <div class="actions"><button class="btn" type="button" data-done>Mark done</button><button class="btn ghost" type="button" data-done>Snooze to tonight</button></div>
+  <div class="card" id="glance-card" hidden><div class="glance" id="glance"></div></div>
+  <div class="mecards" id="me-top"></div>
+  <div class="card">
+    <span class="eyebrow" id="tasks-title">Today's tasks</span>
+    <div class="sec" id="today-tasks">
+    <label class="check"><input type="checkbox" id="x1"><span>Sign and return school note</span></label>
+    <label class="check"><input type="checkbox" id="x2"><span>Plan date night</span></label>
+    <label class="check"><input type="checkbox" id="x3"><span>Call Nan</span></label>
+    </div>
   </div>
-  <div class="tiles">
-    <button class="tile" type="button" data-go="family"><span class="state"><span class="dot due"></span>Family</span><small>2 things due</small></button>
-    <button class="tile" type="button" data-go="health"><span class="state"><span class="dot due"></span>Health</span><small>Dentist due</small></button>
-    <button class="tile" type="button" data-go="finance"><span class="state"><span class="dot"></span>Finance</span><small>Rego in 9 days</small></button>
-    <button class="tile" type="button" data-go="events"><span class="state"><span class="dot"></span>Events</span><small>Party on Saturday</small></button>
-    <button class="tile" type="button" data-go="calendar"><span class="state"><span class="dot due"></span>Calendar</span><small>1 clash this week</small></button>
-    <button class="tile" type="button" data-go="reminders"><span class="state"><span class="dot"></span>Reminders</span><small>5 open</small></button>
+  <div class="card">
+    <span class="eyebrow" id="buy-title">Shopping list</span>
+    <div class="sec" id="today-buy">
+    <label class="check"><input type="checkbox" id="x4"><span>Sunscreen</span></label>
+    <label class="check"><input type="checkbox" id="x5"><span>Party gift</span></label>
+    </div>
   </div>
   <div class="card">
     <span class="eyebrow">Schedule</span>
@@ -272,10 +311,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     </div>
   </div>
   <div class="mecards" id="me-cards"></div>
-  <div class="card" id="today-markets">
-    <span class="eyebrow">Markets</span>
-    <div class="row"><span class="grow">Index funds<span class="sub">Summary appears here once prices are connected</span></span><span class="val">n/a</span></div>
-  </div>
+  <a class="wxsrc" href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
 </section>
 
 <section id="health" hidden>
@@ -566,6 +602,20 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 </div>
 </main>
 
+
+<div class="more" id="more" hidden>
+  <button class="morebtn" type="button" data-t="family" aria-selected="false">Family</button>
+  <button class="morebtn" type="button" data-t="health" aria-selected="false">Health</button>
+  <button class="morebtn" type="button" data-t="events" aria-selected="false">Events</button>
+  <button class="morebtn" type="button" data-t="harry" aria-selected="false">Markets</button>
+</div>
+<nav class="nav" aria-label="Sections">
+  <button class="navb" type="button" data-t="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Today</span></button>
+  <button class="navb" type="button" data-t="calendar" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Calendar</span></button>
+  <button class="navb" type="button" data-t="reminders" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.400 4.600-5"/></svg><span>Reminders</span></button>
+  <button class="navb" type="button" data-t="finance" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.500v9M14.500 9.800c-.4-.9-1.400-1.300-2.500-1.300-1.400 0-2.500.700-2.500 1.800 0 2.400 5 1.200 5 3.600 0 1.100-1.100 1.800-2.500 1.800-1.200 0-2.200-.5-2.600-1.400"/></svg><span>Finance</span></button>
+  <button class="navb" type="button" id="morebtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.600" fill="currentColor"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/><circle cx="18" cy="12" r="1.600" fill="currentColor"/></svg><span>More</span></button>
+</nav>
 <div class="ed" id="ed" hidden>
   <form class="card" id="ed-form">
     <span class="eyebrow" id="ed-head">Edit</span>
@@ -591,13 +641,15 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 <script>
 (function(){
   var root=document.documentElement, names=['today','health','family','finance','harry','events','calendar','reminders'];
-  var tabs=[].slice.call(document.querySelectorAll('.tab[data-t]'));
+  var tabs=[].slice.call(document.querySelectorAll('[data-t]'));
   function show(n){
     if(names.indexOf(n)<0) n='today';
     names.forEach(function(x){document.getElementById(x).hidden=(x!==n);});
-    tabs.forEach(function(t){var on=t.dataset.t===n;t.setAttribute('aria-selected',on?'true':'false');if(on&&t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest'});});
+    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.t===n?'true':'false');});
+    var mb=document.getElementById('morebtn'), ms=document.getElementById('more'); if(mb){mb.setAttribute('aria-current',['family','health','events','harry'].indexOf(n)>=0?'true':'false');mb.setAttribute('aria-expanded','false');} if(ms) ms.hidden=true;
   }
-  tabs.forEach(function(t){t.addEventListener('click',function(){location.hash=t.dataset.t;show(t.dataset.t);});});
+  tabs.forEach(function(t){t.addEventListener('click',function(){location.hash=t.dataset.t;show(t.dataset.t);window.scrollTo(0,0);});});
+  document.getElementById('morebtn').addEventListener('click',function(){var ms=document.getElementById('more');ms.hidden=!ms.hidden;this.setAttribute('aria-expanded',ms.hidden?'false':'true');});
   window.addEventListener('hashchange',function(){show(location.hash.slice(1));});
   show(location.hash.slice(1));
 
@@ -631,7 +683,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   var SB_URL='https://bvlxryllshnaqijgsrbe.supabase.co', SB_KEY='sb_publishable_a9TlUXh-UUbuV-K78RH-MA_fX3h_svb';
   var sbtn=document.getElementById('signin'), auth=document.getElementById('auth'), fin=document.getElementById('auth-in'), fpw=document.getElementById('auth-pw'), msg=document.getElementById('auth-msg'), ttl=document.getElementById('auth-title'), sb=null, who=null;
   function say(t){msg.textContent=t||'';}
-  function paint(){var ht=document.querySelector('.tab[data-t="harry"]'); if(ht) ht.hidden=!!who&&who!=='Dad'; if(who){sync();} sbtn.textContent=who?who:'Sign in'; fin.hidden=!!who; fpw.hidden=!who; ttl.textContent=who?'Signed in as '+who:'Sign in';}
+  function paint(){var ht=document.querySelector('[data-t="harry"]'); if(ht) ht.hidden=!!who&&who!=='Dad'; if(who){sync();} sbtn.textContent=who?who:'Sign in'; fin.hidden=!!who; fpw.hidden=!who; ttl.textContent=who?'Signed in as '+who:'Sign in';}
   function busy(f,on){f.querySelector('button.go').disabled=on;}
   async function check(){
     var r=await sb.auth.getUser(); var u=r.data&&r.data.user; if(!u){who=null;paint();return false;}
@@ -775,23 +827,9 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     box.appendChild(addBtn('holdings'));
   }
   function renderLeads(){
-    var P=meP(), about=P&&!viewOf(P), allOpen=inSec('reminders.today').concat(inSec('reminders.week')).filter(function(x){return !x.done;});
-    var lt=document.getElementById('lead-today'), open=P&&!about?allOpen.filter(function(x){return mine(x.tag,P);}):allOpen;
-    var a=lt.querySelector('.actions'); if(!a){a=mk('div','actions');lt.appendChild(a);} a.textContent='';
-    lt.querySelector('.eyebrow').textContent=about?P.title+' today':'Needs you now'+(P?', '+P.title:'');
-    if(about){var te=calToday().filter(function(e){return mine(e.owner,P);});lt.querySelector('h2').textContent=te.length?te[0].title:'Nothing scheduled today';}
-    else if(open.length){var it=open[0]; lt.querySelector('h2').textContent=it.title;
-      var d=mk('button','btn','Mark done');d.type='button';d.addEventListener('click',async function(){d.disabled=true;await sb.from('items').update({done:true}).eq('id',it.id);sync();});a.appendChild(d);
-      if(it.section==='reminders.today'){var z=mk('button','btn ghost','Move to this week');z.type='button';z.addEventListener('click',async function(){z.disabled=true;await sb.from('items').update({section:'reminders.week'}).eq('id',it.id);sync();});a.appendChild(z);}
-    } else { lt.querySelector('h2').textContent='All clear for now';
-      var n=mk('button','btn','Add a reminder');n.type='button';n.addEventListener('click',function(){openEd('reminders.today',null);});a.appendChild(n); }
     var le=document.getElementById('lead-events'), ev=inSec('events.upcoming');
     le.querySelector('.eyebrow').textContent=ev.length?('Next event'+(ev[0].tag?', '+ev[0].tag:'')):'Next event';
     le.querySelector('h2').textContent=ev.length?ev[0].title:'Nothing coming up';
-    var sub={family:inSec('people').length+' people',health:inSec('health.checkups').length+' check-ups',finance:inSec('finance.bills').length+' bills',
-      events:ev.length?ev[0].title:'Nothing coming up',calendar:(inSec('today.schedule').length+calToday().length)+' today',reminders:allOpen.length+' open'};
-    [].slice.call(document.querySelectorAll('.tile')).forEach(function(t){var k=t.dataset.go;t.querySelector('small').textContent=sub[k];
-      t.querySelector('.dot').className='dot'+((k==='reminders'&&allOpen.length)?' due':'');});
     renderMe();
   }
   function renderAll(){
@@ -890,30 +928,100 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
       b.appendChild(av);b.appendChild(document.createTextNode(pn.title));
       b.addEventListener('click',function(){ME=pn.id;try{localStorage.setItem('fd-me',pn.id);}catch(e){} renderAll();});w.appendChild(b);});
   }
-  function meCard(title){var c=mk('div','card');c.appendChild(mk('span','eyebrow',title));var b=mk('div','sec');c.appendChild(b);document.getElementById('me-cards').appendChild(c);return b;}
+  function meCard(title,where){var c=mk('div','card');c.appendChild(mk('span','eyebrow',title));var b=mk('div','sec');c.appendChild(b);document.getElementById(where||'me-cards').appendChild(c);return b;}
   function plain(a,b,c){var r=mk('div','row');var g=mk('span','grow',a);if(b)g.appendChild(mk('span','sub',b));r.appendChild(g);if(c)r.appendChild(mk('span','val',c));return r;}
   function renderMe(){
-    var box=document.getElementById('me-cards'); box.textContent=''; var P=meP(); if(!P) return; var v=viewOf(P), name=P.title, days=calDays(), dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    var box=document.getElementById('me-cards'); box.textContent=''; document.getElementById('me-top').textContent=''; var P=meP(); if(!P) return; var v=viewOf(P), name=P.title, days=calDays(), dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     if(v&&v.work){var w=meCard('Work, next three days'),n=0;
       days.slice(1,4).forEach(function(d){d.list.filter(function(e){return /work/i.test(e.owner||'')&&mine((e.owner||'').replace(/work/ig,'').trim(),P);}).forEach(function(e){var r=calRow(e);r.removeChild(r.lastChild);r.insertBefore(mk('span','tag',dn[d.date.getDay()]),r.firstChild);w.appendChild(r);n++;});});
       if(!n) w.appendChild(mk('p','note','No work events found. Link your work calendar and set its "Whose" to "'+name+' work".'));}
-    if(v&&v.money){var m=meCard('Your money'),tot=0;HOLD.forEach(function(h){tot+=Number(h.units)*Number(h.purchase_price);});
-      m.appendChild(plain('Holdings',HOLD.map(function(h){return h.code;}).join(', ')||'None added yet',HOLD.length?money(tot)+' cost':''));
-      var jb=mk('button','add','Open markets and holdings');jb.type='button';jb.addEventListener('click',function(){location.hash='harry';show('harry');window.scrollTo(0,0);});m.appendChild(jb);}
+    if(v&&v.money){ chartCard(); headlinesCard(); }
     if(v&&v.kids){inSec('people').filter(function(x){return !viewOf(x)&&x.id!==P.id;}).forEach(function(k){var kc=meCard(k.title+' today'),kn=0;
       days[0].list.filter(function(e){return (e.owner||'').toLowerCase().indexOf(k.title.toLowerCase())>=0;}).forEach(function(e){kc.appendChild(calRow(e));kn++;});
       inSec('p.'+k.id+'.open').slice(0,3).forEach(function(it){kc.appendChild(plain(it.title,it.detail));kn++;});
       if(!kn) kc.appendChild(mk('p','note','Nothing for '+k.title+' today.'));});}
-    if(v&&v.buy){var nb=meCard('Need to buy'),bl=inSec('finance.buy').filter(function(x){return !x.done;});
-      if(!bl.length) nb.appendChild(mk('p','note','Nothing on the list.')); bl.slice(0,6).forEach(function(it){nb.appendChild(rowFor('finance.buy',it));}); nb.appendChild(addBtn('finance.buy'));}
     if(v&&v.budget){var inc=0,used=0;inSec('finance.income').forEach(function(x){inc+=num(x.tag);});inSec('finance.budget').forEach(function(x){used+=num(x.detail);});
       inSec('finance.invest').forEach(function(x){used+=num(x.tag);});inSec('finance.save').forEach(function(x){used+=num(x.tag);});
       meCard('Family budget').appendChild(plain(inc-used<0?'Over this month':'Left this month','Shared budget',money(Math.abs(inc-used))));}
     if(!v){var oc=meCard('Open for '+name),ol=inSec('p.'+P.id+'.open'); if(!ol.length) oc.appendChild(mk('p','note','Nothing open.')); ol.forEach(function(it){oc.appendChild(rowFor('p.'+P.id+'.open',it));}); oc.appendChild(addBtn('p.'+P.id+'.open'));
       var dc=meCard('Key dates for '+name),dl=inSec('p.'+P.id+'.dates'); if(!dl.length) dc.appendChild(mk('p','note','No dates yet.')); dl.forEach(function(it){dc.appendChild(rowFor('p.'+P.id+'.dates',it));}); dc.appendChild(addBtn('p.'+P.id+'.dates'));}
     var rem=inSec('reminders.today').concat(inSec('reminders.week')).filter(function(x){return !x.done&&(v?mine(x.tag,P):(x.title.toLowerCase().indexOf(name.toLowerCase())>=0||(x.tag||'').toLowerCase().indexOf(name.toLowerCase())>=0));});
-    var rc=meCard(v?'Your reminders':'Reminders about '+name); if(!rem.length) rc.appendChild(mk('p','note','Nothing open.'));
-    rem.slice(0,6).forEach(function(it){rc.appendChild(rowFor(it.section,it));}); if(v) rc.appendChild(addBtn('reminders.today'));
+    var tb=document.getElementById('today-tasks'); tb.textContent=''; document.getElementById('tasks-title').textContent=v?"Today's tasks":'Tasks about '+name;
+    if(!rem.length) tb.appendChild(mk('p','note','No tasks yet.')); rem.slice(0,8).forEach(function(it){tb.appendChild(rowFor(it.section,it));}); tb.appendChild(addBtn('reminders.today'));
+    var bb=document.getElementById('today-buy'), bl=inSec('finance.buy').filter(function(x){return !x.done;}); bb.textContent='';
+    document.getElementById('buy-title').textContent='Shopping list'+(bl.length?', '+bl.length+(bl.length===1?' item':' items'):'');
+    if(!bl.length) bb.appendChild(mk('p','note','Nothing on the list.')); bl.slice(0,8).forEach(function(it){bb.appendChild(rowFor('finance.buy',it));}); bb.appendChild(addBtn('finance.buy'));
+    glance(); monthCal();
+  }
+
+  /* ---- Portfolio chart and property headlines (shown on the money view) ---- */
+  var PRICES=null;   /* real price history goes here once a price feed is connected: {CODE:[{d:'2026-11-01',v:51.2},...]} */
+  var HEADLINES={asOf:'29 Nov 2026',items:[
+    ['Listed property index rose 1.86% in the week to 27 November','Property Markets News','https://propertymarkets.news/asx-areit-weekly-update-27-11-2026/'],
+    ['Mirvac kept its full-year guidance at its AGM','Kalkine Media','https://kalkinemedia.com/au/stocks/infrastructure-and-real-estate/mirvac-group-asxmgr-holds-its-guidance-after-the-agm-what-next'],
+    ['Cash rate is 4.85% after five rises in 2026. Next decision 8 December','Aussie','https://www.aussie.com.au/insights/news/expert-predictions-rba-rates/']
+  ]};
+  var chartKey='ALL';
+  function sampleSeries(key,end){ /* a repeatable made-up line, used only until real prices are connected */
+    var seed=0,i; for(i=0;i<key.length;i++) seed=(seed*31+key.charCodeAt(i))>>>0;
+    function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+    var pts=[],v=1,n=30; for(i=0;i<n;i++){v*=1+(rnd()-0.47)*0.022;pts.push(v);}
+    var last=pts[n-1],out=[],t0=new Date();t0.setHours(0,0,0,0);
+    for(i=0;i<n;i++){var d=new Date(t0);d.setDate(t0.getDate()-(n-1-i));out.push({d:d,v:end*pts[i]/last});}
+    return out;
+  }
+  function seriesFor(key){
+    if(PRICES){ /* real data path */
+      if(key!=='ALL') return (PRICES[key]||[]).map(function(p){return {d:new Date(p.d+'T00:00:00'),v:p.v};});
+      var base=PRICES[HOLD[0]&&HOLD[0].code]||[]; return base.map(function(p,i){var t=0;HOLD.forEach(function(h){var q=(PRICES[h.code]||[])[i];if(q)t+=q.v*Number(h.units);});return {d:new Date(p.d+'T00:00:00'),v:t};});
+    }
+    if(key==='ALL'){var cost=0;HOLD.forEach(function(h){cost+=Number(h.units)*Number(h.purchase_price);});return sampleSeries('ALL',cost||1000);}
+    var h=HOLD.filter(function(x){return x.code===key;})[0]; return sampleSeries(key,h?Number(h.purchase_price):1);
+  }
+  function fmtV(v,key){return key==='ALL'?'$'+Math.round(v).toLocaleString('en-AU'):'$'+(v<1?v.toFixed(3):v.toFixed(2));}
+  function chartCard(){
+    var box=meCard('Your portfolio','me-top'), mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    if(!HOLD.length){box.appendChild(mk('p','note','Add your holdings in Markets to see a chart here.'));}
+    else{
+      var chips=mk('div','cchips'); [['ALL','Portfolio']].concat(HOLD.map(function(h){return [h.code,h.code];})).forEach(function(c){var b=mk('button',null,c[1]);b.type='button';b.setAttribute('aria-pressed',c[0]===chartKey?'true':'false');b.addEventListener('click',function(){chartKey=c[0];renderMe();});chips.appendChild(b);});
+      box.appendChild(chips);
+      if(chartKey!=='ALL'&&!HOLD.some(function(h){return h.code===chartKey;})) chartKey='ALL';
+      var S=seriesFor(chartKey), n=S.length;
+      if(n<2){box.appendChild(mk('p','note','No price history yet.'));}
+      else{
+        var first=S[0].v,last=S[n-1].v,chg=(last/first-1)*100,lo=Infinity,hi=-Infinity; S.forEach(function(p){lo=Math.min(lo,p.v);hi=Math.max(hi,p.v);}); var pad=(hi-lo)*0.12||1; lo-=pad; hi+=pad;
+        var head=mk('div','chead'); head.appendChild(mk('b','cnum',fmtV(last,chartKey))); head.appendChild(mk('span','cchg',Math.abs(chg)<0.05?'Flat over 30 days':(chg<0?'Down ':'Up ')+Math.abs(chg).toFixed(1)+'% in 30 days')); box.appendChild(head);
+        var W=320,H=132,L=4,R=4,T=8,B=20,NS='http://www.w3.org/2000/svg';
+        function X(i){return L+(W-L-R)*i/(n-1);} function Y(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo));}
+        var wrap=mk('div','cwrap'), svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.setAttribute('role','img');
+        svg.setAttribute('aria-label',(chartKey==='ALL'?'Portfolio value':chartKey+' price')+' over 30 days, from '+fmtV(first,chartKey)+' to '+fmtV(last,chartKey));
+        function el(t,a){var e2=document.createElementNS(NS,t);for(var k in a)e2.setAttribute(k,a[k]);svg.appendChild(e2);return e2;}
+        [0,0.5,1].forEach(function(f){var yy=T+(H-T-B)*f;el('line',{x1:L,x2:W-R,y1:yy,y2:yy,stroke:'var(--line)','stroke-width':1});});
+        var dpath='',i; for(i=0;i<n;i++) dpath+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(S[i].v).toFixed(1);
+        el('path',{d:dpath+'L'+X(n-1).toFixed(1)+' '+(H-B)+'L'+X(0).toFixed(1)+' '+(H-B)+'Z',fill:'var(--accent)',opacity:.1});
+        el('path',{d:dpath,fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
+        var cross=el('line',{x1:0,x2:0,y1:T,y2:H-B,stroke:'var(--muted)','stroke-width':1,opacity:0});
+        var dot=el('circle',{cx:X(n-1),cy:Y(last),r:4.5,fill:'var(--accent)',stroke:'var(--surface)','stroke-width':2});
+        function dl(d){return d.getDate()+' '+mon[d.getMonth()];}
+        var t1=el('text',{x:L,y:H-5,'font-size':10,fill:'var(--muted)'});t1.textContent=dl(S[0].d);
+        var t2=el('text',{x:W-R,y:H-5,'font-size':10,fill:'var(--muted)','text-anchor':'end'});t2.textContent='Today';
+        var tip=mk('div','ctip');tip.hidden=true; wrap.appendChild(svg); wrap.appendChild(tip); box.appendChild(wrap);
+        function at(ev){var r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,i2=Math.max(0,Math.min(n-1,Math.round((x-L)/(W-L-R)*(n-1))));
+          cross.setAttribute('x1',X(i2));cross.setAttribute('x2',X(i2));cross.setAttribute('opacity',1);dot.setAttribute('cx',X(i2));dot.setAttribute('cy',Y(S[i2].v));
+          tip.hidden=false;tip.textContent=dl(S[i2].d)+': '+fmtV(S[i2].v,chartKey);tip.style.left=Math.max(4,Math.min(r.width-124,X(i2)/W*r.width-60))+'px';}
+        function off(){cross.setAttribute('opacity',0);dot.setAttribute('cx',X(n-1));dot.setAttribute('cy',Y(last));tip.hidden=true;}
+        svg.addEventListener('pointermove',at);svg.addEventListener('pointerdown',at);svg.addEventListener('pointerleave',off);
+        var det=document.createElement('details');det.className='cdet';var sm=document.createElement('summary');sm.textContent='Show the numbers';det.appendChild(sm);
+        for(i=n-1;i>=0;i-=5){det.appendChild(plain(dl(S[i].d),'',fmtV(S[i].v,chartKey)));} box.appendChild(det);
+        if(!PRICES) box.appendChild(mk('p','note','Sample line only. Real prices are not connected yet, so this shape is made up.'));
+      }
+    }
+    var jb=mk('button','add','Open markets and holdings');jb.type='button';jb.addEventListener('click',function(){location.hash='harry';show('harry');window.scrollTo(0,0);});box.appendChild(jb);
+  }
+  function headlinesCard(){
+    var box=meCard('Property headlines','me-top');
+    HEADLINES.items.forEach(function(hh){var r=mk('div','row');var g=mk('span','grow');var a=document.createElement('a');a.href=hh[2];a.textContent=hh[0];a.className='hl';g.appendChild(a);g.appendChild(mk('span','sub',hh[1]));r.appendChild(g);box.appendChild(r);});
+    box.appendChild(mk('p','note','Snapshot gathered '+HEADLINES.asOf+', not a live feed.'));
   }
   var ed=document.getElementById('ed'), edMsg=document.getElementById('ed-msg');
   function field(n,label,val,num){var l=document.getElementById('ed-l'+n), i=document.getElementById(['','ed-title','ed-detail','ed-tag'][n]);
@@ -1001,30 +1109,51 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     return [day?'sun':'moon',day?'sun':'moon',code===1?'Mostly clear':(day?'Sunny':'Clear'),0];
   }
   function hr12(iso){var hh=+iso.slice(11,13);return ((hh+11)%12+1)+(hh<12?'am':'pm');}
+  var WXD=null;
   function showWeather(d){
-    var card=document.getElementById('wxcard'), c=d.current, k=wxKind(c.weather_code,c.is_day!==0), rain=document.getElementById('rain');
+    WXD=d; var card=document.getElementById('wxcard'), c=d.current, k=wxKind(c.weather_code,c.is_day!==0), rain=document.getElementById('rain');
     card.setAttribute('data-wx',k[0]); document.getElementById('wx-icon').innerHTML=WXI[k[1]];
-    document.getElementById('wx-temp').textContent=Math.round(c.temperature_2m)+'°';
+    document.getElementById('wx-temp').textContent=Math.round(c.temperature_2m)+'\u00B0';
     var hi=d.daily&&d.daily.temperature_2m_max?Math.round(d.daily.temperature_2m_max[0]):null, lo=d.daily&&d.daily.temperature_2m_min?Math.round(d.daily.temperature_2m_min[0]):null;
-    document.getElementById('wx-desc').textContent=k[2]+(hi!=null?'. High '+hi+'°, low '+lo+'°':'');
+    document.getElementById('wx-desc').textContent=k[2]+', Gold Coast';
+    document.getElementById('wx-hilo').textContent=hi!=null?'High '+hi+'\u00B0  Low '+lo+'\u00B0':'';
     var mm=d.daily&&d.daily.precipitation_sum?d.daily.precipitation_sum[0]:0, ss=d.daily&&d.daily.sunset?d.daily.sunset[0]:'';
     document.getElementById('wx-chip').textContent=k[0]==='storm'?'Storm about':(mm>=1?Math.round(mm)+'mm expected':(ss?'Sunset '+((+ss.slice(11,13)+11)%12+1)+':'+ss.slice(14,16)+(+ss.slice(11,13)<12?'am':'pm'):''));
-    var st=document.getElementById('wx-strip'); st.textContent='';
-    var hs=d.hourly||{time:[]}, i0=0; for(var i=0;i<hs.time.length;i++){if(hs.time[i]>=c.time.slice(0,13)+':00'){i0=i;break;}}
-    for(var j=0;j<6&&i0+j<hs.time.length;j++){var cell=document.createElement('div'),sp=document.createElement('span'),bb=document.createElement('b');
-      sp.textContent=j===0?'Now':hr12(hs.time[i0+j]); bb.textContent=Math.round(j===0?c.temperature_2m:hs.temperature_2m[i0+j])+'°'; cell.appendChild(sp);cell.appendChild(bb);st.appendChild(cell);}
     rain.textContent='';
     for(var n2=0;n2<(k[3]||0);n2++){var dr=document.createElement('span'),du=k[4][0]+Math.random()*(k[4][1]-k[4][0]);
       dr.style.left=(Math.random()*118)+'%';dr.style.height=(10+Math.random()*12)+'px';dr.style.opacity=(0.18+Math.random()*0.32).toFixed(2);
       dr.style.animationDuration=du.toFixed(2)+'s';dr.style.animationDelay=(-Math.random()*du).toFixed(2)+'s';rain.appendChild(dr);}
-    card.hidden=false;
+    glance();
+  }
+  /* Strip under the top row: today's events for this person, or the next hours of weather */
+  function glance(){
+    var box=document.getElementById('glance'), card=document.getElementById('glance-card'), cells=[]; box.textContent='';
+    var P=(typeof meP==='function'&&who)?meP():null;
+    if(P){calToday().filter(function(e){return mine(e.owner,P);}).slice(0,4).forEach(function(e){cells.push([e.title,e.allDay?'All day':new Date(e.start).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).replace(' ','')]);});}
+    if(!cells.length&&WXD&&WXD.hourly){var hs=WXD.hourly,c=WXD.current,i0=0;for(var i=0;i<hs.time.length;i++){if(hs.time[i]>=c.time.slice(0,13)+':00'){i0=i;break;}}
+      for(var j=0;j<5&&i0+j<hs.time.length;j++)cells.push([j===0?'Now':hr12(hs.time[i0+j]),Math.round(j===0?c.temperature_2m:hs.temperature_2m[i0+j])+'\u00B0']);}
+    card.hidden=!cells.length; box.style.gridTemplateColumns='repeat('+Math.max(cells.length,1)+',minmax(0,1fr))';
+    cells.forEach(function(x,i){var d=document.createElement('div');d.className='gcell'+(i===0?' on':'');var a1=document.createElement('span');a1.textContent=x[0];var b1=document.createElement('b');b1.textContent=x[1];d.appendChild(a1);d.appendChild(b1);box.appendChild(d);});
+  }
+  function monthCal(){
+    var box=document.getElementById('mcal'); if(!box) return; box.textContent='';
+    var now=new Date(), y=now.getFullYear(), m=now.getMonth(), mn=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var has={}; try{ if(typeof allEv==='function') allEv().forEach(function(e){var d=e.allDay?new Date(e.start+'T00:00:00'):new Date(e.start); if(d.getMonth()===m&&d.getFullYear()===y) has[d.getDate()]=1;}); }catch(e){}
+    var t=document.createElement('button'); t.type='button'; t.className='mtitle'; t.textContent=mn[m]+' '+y; t.setAttribute('aria-label','Open the calendar for '+mn[m]);
+    t.addEventListener('click',function(){location.hash='calendar';show('calendar');window.scrollTo(0,0);}); box.appendChild(t);
+    var g=document.createElement('div'); g.className='mgrid';
+    ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(function(x){var h=document.createElement('span');h.className='mh';h.textContent=x;g.appendChild(h);});
+    var first=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate();
+    for(var i=0;i<first;i++) g.appendChild(document.createElement('span'));
+    for(var d=1;d<=days;d++){var c=document.createElement('span');c.textContent=d;c.className='md'+(d===now.getDate()?' on':'')+(has[d]?' ev':'');g.appendChild(c);}
+    box.appendChild(g);
   }
   function loadWeather(){
     var u='https://api.open-meteo.com/v1/forecast?latitude=-28.0167&longitude=153.4&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,sunset,precipitation_sum&timezone=Australia%2FBrisbane&forecast_days=2';
     fetch(u).then(function(r){if(!r.ok)throw new Error('weather');return r.json();}).then(function(d){if(d&&d.current)showWeather(d);}).catch(function(){ /* no weather: the card simply stays hidden */ });
   }
   window.__showWeather=showWeather;
-  loadWeather(); setInterval(loadWeather,30*60*1000);
+  monthCal(); loadWeather(); setInterval(loadWeather,30*60*1000);
 
   [].slice.call(document.querySelectorAll('[data-done]')).forEach(function(b){b.addEventListener('click',function(){
     var c=b.closest('.card'); c.querySelector('h2').textContent='All clear for now'; c.querySelector('.eyebrow').textContent='Done'; c.querySelector('.actions').remove();});});
