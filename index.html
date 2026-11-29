@@ -302,6 +302,14 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     </div>
   </div>
   <div class="card">
+    <span class="eyebrow" id="groc-title">Groceries</span>
+    <div class="sec" id="today-groc">
+    <label class="check"><input type="checkbox" id="x6"><span>Milk</span></label>
+    <label class="check"><input type="checkbox" id="x7"><span>Bread</span></label>
+    <label class="check"><input type="checkbox" id="x8"><span>Bananas</span></label>
+    </div>
+  </div>
+  <div class="card">
     <span class="eyebrow">Schedule</span>
     <div class="sec" id="today-cal"></div>
     <div class="sec" data-sec="today.schedule">
@@ -312,6 +320,19 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   </div>
   <div class="mecards" id="me-cards"></div>
   <a class="wxsrc" href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+</section>
+
+<section id="groceries" hidden>
+  <div class="card">
+    <span class="eyebrow">Groceries</span>
+    <div class="sec" data-sec="home.groceries">
+    <label class="check"><input type="checkbox" id="x9"><span>Milk</span></label>
+    <label class="check"><input type="checkbox" id="x10"><span>Bread</span></label>
+    <label class="check"><input type="checkbox" id="x11"><span>Bananas</span></label>
+    </div>
+    <button class="plain" type="button" id="groc-clear" hidden>Remove ticked items</button>
+    <p class="note">One shared list. Tick items off as you shop, then remove the ticked ones.</p>
+  </div>
 </section>
 
 <section id="health" hidden>
@@ -604,6 +625,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 
 
 <div class="more" id="more" hidden>
+  <button class="morebtn" type="button" data-t="groceries" aria-selected="false">Groceries</button>
   <button class="morebtn" type="button" data-t="family" aria-selected="false">Family</button>
   <button class="morebtn" type="button" data-t="health" aria-selected="false">Health</button>
   <button class="morebtn" type="button" data-t="events" aria-selected="false">Events</button>
@@ -640,13 +662,13 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 <script src="vendor/supabase.js"></script>
 <script>
 (function(){
-  var root=document.documentElement, names=['today','health','family','finance','harry','events','calendar','reminders'];
+  var root=document.documentElement, names=['today','groceries','health','family','finance','harry','events','calendar','reminders'];
   var tabs=[].slice.call(document.querySelectorAll('[data-t]'));
   function show(n){
     if(names.indexOf(n)<0) n='today';
     names.forEach(function(x){document.getElementById(x).hidden=(x!==n);});
     tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.t===n?'true':'false');});
-    var mb=document.getElementById('morebtn'), ms=document.getElementById('more'); if(mb){mb.setAttribute('aria-current',['family','health','events','harry'].indexOf(n)>=0?'true':'false');mb.setAttribute('aria-expanded','false');} if(ms) ms.hidden=true;
+    var mb=document.getElementById('morebtn'), ms=document.getElementById('more'); if(mb){mb.setAttribute('aria-current',['groceries','family','health','events','harry'].indexOf(n)>=0?'true':'false');mb.setAttribute('aria-expanded','false');} if(ms) ms.hidden=true;
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){location.hash=t.dataset.t;show(t.dataset.t);window.scrollTo(0,0);});});
   document.getElementById('morebtn').addEventListener('click',function(){var ms=document.getElementById('more');ms.hidden=!ms.hidden;this.setAttribute('aria-expanded',ms.hidden?'false':'true');});
@@ -734,6 +756,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     'finance.buy':{kind:'check',name:'item to buy',t:'Item',d:'',g:'Price, optional'},
     'outbox':{kind:'event',name:'event',t:'Event',d:'Date',g:'Start time. Leave empty for all day'},
     'feeds':{kind:'feed',name:'calendar',t:'Name, for example Dad iCloud',d:'Whose: Mum, Dad, Orlando, Family or Work',g:'Calendar link, starts with webcal:// or https://'},
+    'home.groceries':{kind:'check',name:'grocery item',t:'Item',d:'',g:'How much, optional, for example 2 or 1kg'},
     'people':{kind:'person',name:'person',t:'Name',d:'Next thing to do for them',g:''},
     'holdings':{kind:'hold',name:'holding',t:'Code, for example NDQ',d:'Units',g:'Purchase price'}
   };
@@ -951,6 +974,10 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     var bb=document.getElementById('today-buy'), bl=inSec('finance.buy').filter(function(x){return !x.done;}); bb.textContent='';
     document.getElementById('buy-title').textContent='Shopping list'+(bl.length?', '+bl.length+(bl.length===1?' item':' items'):'');
     if(!bl.length) bb.appendChild(mk('p','note','Nothing on the list.')); bl.slice(0,8).forEach(function(it){bb.appendChild(rowFor('finance.buy',it));}); bb.appendChild(addBtn('finance.buy'));
+    var gb=document.getElementById('today-groc'), gl=inSec('home.groceries').filter(function(x){return !x.done;}); gb.textContent='';
+    document.getElementById('groc-title').textContent='Groceries'+(gl.length?', '+gl.length+(gl.length===1?' item':' items'):'');
+    if(!gl.length) gb.appendChild(mk('p','note','Nothing on the list.')); gl.slice(0,10).forEach(function(it){gb.appendChild(rowFor('home.groceries',it));}); gb.appendChild(addBtn('home.groceries'));
+    var gc=document.getElementById('groc-clear'); gc.hidden=!inSec('home.groceries').some(function(x){return x.done;});
     glance(); monthCal();
   }
 
@@ -1023,6 +1050,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     HEADLINES.items.forEach(function(hh){var r=mk('div','row');var g=mk('span','grow');var a=document.createElement('a');a.href=hh[2];a.textContent=hh[0];a.className='hl';g.appendChild(a);g.appendChild(mk('span','sub',hh[1]));r.appendChild(g);box.appendChild(r);});
     box.appendChild(mk('p','note','Snapshot gathered '+HEADLINES.asOf+', not a live feed.'));
   }
+  document.getElementById('groc-clear').addEventListener('click',async function(){this.disabled=true;await sb.from('items').delete().eq('section','home.groceries').eq('done',true);this.disabled=false;sync();});
   var ed=document.getElementById('ed'), edMsg=document.getElementById('ed-msg');
   function field(n,label,val,num){var l=document.getElementById('ed-l'+n), i=document.getElementById(['','ed-title','ed-detail','ed-tag'][n]);
     l.hidden=i.hidden=!label; l.textContent=label; i.type=(edKind==='event'&&n===2)?'date':(edKind==='event'&&n===3)?'time':'text'; i.value=val||''; i.inputMode=num?'decimal':'text'; i.required=(n===1)||!!num&&!!label;}
