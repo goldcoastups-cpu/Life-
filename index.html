@@ -147,6 +147,8 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 .mecards{display:flex;flex-direction:column;gap:14px}
 .mecards:empty{display:none}
 .card[hidden]{display:none}
+.lookbtn{width:44px;padding:0;display:grid;place-items:center}
+.top>div:first-child{min-width:0}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 .pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .pick button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 14px var(--body);cursor:pointer}
@@ -202,7 +204,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 <body>
 <div class="wrap">
 <header>
-  <div class="top"><div><h1 id="hello">Family Dashboard</h1><span class="date" id="hello-sub">Mum, Dad and Orlando</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><button class="signin" type="button" id="signin">Sign in</button><span class="date" id="date">Today</span></div></div>
+  <div class="top"><div><h1 id="hello">Family Dashboard</h1><span class="date" id="hello-sub">Mum, Dad and Orlando</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div style="display:flex;gap:6px"><button class="signin lookbtn" type="button" id="lookbtn" aria-label="Switch to the Stone look"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button><button class="signin" type="button" id="signin">Sign in</button></div><span class="date" id="date">Today</span></div></div>
   <div class="who" id="who" role="group" aria-label="Whose view" hidden></div>
   <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" data-t="today" aria-selected="true">Today</button>
@@ -559,7 +561,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 </section>
 <div class="pick" id="stylepick" role="group" aria-label="Look">
   <span class="note">Look</span>
-  <button type="button" data-s="mocha" aria-pressed="true">Mocha</button>
+  <button type="button" data-s="mocha" aria-pressed="true">Brown</button>
   <button type="button" data-s="stone" aria-pressed="false">Stone</button>
 </div>
 </main>
@@ -973,7 +975,9 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   function look(k){if(k!=='stone')k='mocha'; if(k==='stone')root.setAttribute('data-style','stone');else root.removeAttribute('data-style');
     spb.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.s===k?'true':'false');});
     var tc=document.getElementById('theme-color'); if(tc) tc.setAttribute('content',k==='stone'?'#E7EBF1':'#F1E6D8');
+    var lb=document.getElementById('lookbtn'); if(lb){lb.setAttribute('aria-label',k==='stone'?'Switch to the Brown look':'Switch to the Stone look'); lb.dataset.to=k==='stone'?'mocha':'stone';}
     try{localStorage.setItem('fd-style',k);}catch(e){}}
+  document.getElementById('lookbtn').addEventListener('click',function(){look(this.dataset.to||'stone');});
   spb.forEach(function(b){b.addEventListener('click',function(){look(b.dataset.s);});});
   var lk='mocha'; try{lk=localStorage.getItem('fd-style')||'mocha';}catch(e){} look(lk);
 
