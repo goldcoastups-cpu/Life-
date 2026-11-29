@@ -1,6 +1,6 @@
 {
-  "name": "Life Dashboard",
-  "short_name": "Life",
+  "name": "Family Dashboard",
+  "short_name": "Family",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
