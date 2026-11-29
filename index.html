@@ -122,6 +122,11 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 .ringmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 34px}
 .ringmid b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
 .tab[hidden]{display:none}
+.tag{flex:none;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--text)}
+.dayhead{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.sec>.dayhead:first-child{margin-top:0}
+.dayhead+.row{border-top:0}
+.sub.bad{color:var(--second);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 </style>
 </head>
@@ -177,6 +182,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   </div>
   <div class="card">
     <span class="eyebrow">Schedule</span>
+    <div class="sec" id="today-cal"></div>
     <div class="sec" data-sec="today.schedule">
     <div class="row"><span class="time">9:00am</span><span class="grow">Swimming lesson<span class="sub">Pack togs and towel</span></span></div>
     <div class="row"><span class="time">1:00pm</span><span class="grow">Family lunch</span></div>
@@ -416,6 +422,10 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     <div class="week" id="week"></div>
   </div>
   <div class="card">
+    <span class="eyebrow">Next 14 days</span>
+    <div class="sec" id="cal-events"><p class="note">Sign in and link a calendar to see your events here.</p></div>
+  </div>
+  <div class="card">
     <span class="eyebrow">Today</span>
     <div class="sec" data-sec="today.schedule">
     <div class="row"><span class="time">9:00am</span><span class="grow">Swimming lesson<span class="sub">Family calendar</span></span></div>
@@ -428,6 +438,11 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     <div class="sec" data-sec="calendar.clash">
     <div class="row"><span class="dot due"></span><span class="grow">Thursday: late on site and parent-teacher night<span class="sub">Both run past 5:30pm</span></span></div>
     </div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Linked calendars</span>
+    <div class="sec" id="cal-feeds"><p class="note">Sign in to link your calendars.</p></div>
+    <p class="note">Each calendar needs its private link. In the iPhone Calendar app, tap Calendars, tap the (i) beside a calendar, turn on Public Calendar, then Share Link and copy it. In Google Calendar on a computer, open the calendar's settings and copy the "Secret address in iCal format".</p>
   </div>
 </section>
 
@@ -553,7 +568,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   document.getElementById('auth-out').addEventListener('click',async function(){await sb.auth.signOut();location.reload();});
 
   /* ---- Editable data: everything below runs only once someone is signed in ---- */
-  var IT=[], HOLD=[], selP=null, edCtx=null;
+  var IT=[], HOLD=[], FEEDS=[], CALEV=[], CALPROB=[], calState='', selP=null, edCtx=null;
   var CFG={
     'today.schedule':{kind:'time',name:'schedule item',t:'What',d:'Note',g:'Time, for example 9:00am'},
     'health.checkups':{kind:'chip',name:'check-up',t:'Check-up',d:'Who',g:'Status, for example Due or Booked'},
@@ -570,6 +585,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     'finance.invest':{kind:'money',name:'investment',t:'What, for example Index funds',d:'',g:'Amount this month ($)'},
     'finance.save':{kind:'money',name:'saving',t:'What, for example House deposit',d:'',g:'Amount this month ($)'},
     'finance.buy':{kind:'check',name:'item to buy',t:'Item',d:'',g:'Price, optional'},
+    'feeds':{kind:'feed',name:'calendar',t:'Name, for example Harry iCloud',d:'Whose: Harry, Brook, Family or Work',g:'Calendar link, starts with webcal:// or https://'},
     'people':{kind:'person',name:'person',t:'Name',d:'Next thing to do for them',g:''},
     'holdings':{kind:'hold',name:'holding',t:'Code, for example NDQ',d:'Units',g:'Purchase price'}
   };
@@ -675,20 +691,60 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     le.querySelector('.eyebrow').textContent=ev.length?('Next event'+(ev[0].tag?', '+ev[0].tag:'')):'Next event';
     le.querySelector('h2').textContent=ev.length?ev[0].title:'Nothing coming up';
     var sub={family:inSec('people').length+' people',health:inSec('health.checkups').length+' check-ups',finance:inSec('finance.bills').length+' bills',
-      events:ev.length?ev[0].title:'Nothing coming up',calendar:inSec('today.schedule').length+' today',reminders:open.length+' open'};
+      events:ev.length?ev[0].title:'Nothing coming up',calendar:(inSec('today.schedule').length+calToday().length)+' today',reminders:open.length+' open'};
     [].slice.call(document.querySelectorAll('.tile')).forEach(function(t){var k=t.dataset.go;t.querySelector('small').textContent=sub[k];
       t.querySelector('.dot').className='dot'+((k==='reminders'&&open.length)?' due':'');});
   }
   function renderAll(){
     [].slice.call(document.querySelectorAll('[data-sec]')).forEach(function(b){if(b.id!=='p-rows'&&b.id!=='p-dates')renderSec(b);});
-    renderFamily(); holdings(); renderLeads(); renderBudget();
+    renderFamily(); holdings(); renderLeads(); renderBudget(); renderCal();
     var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Signed in. Tap any item to change it.';
   }
   async function sync(){
     if(!sb||!who) return;
-    var a=await sb.from('items').select('*').order('created_at'), h=await sb.from('holdings').select('*').order('code');
+    var a=await sb.from('items').select('*').order('created_at'), h=await sb.from('holdings').select('*').order('code'), fd=await sb.from('calendar_feeds').select('*').order('created_at');
     if(a.error||h.error){var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Could not load your data. Reload to try again.'; return;}
-    IT=a.data||[]; HOLD=h.data||[]; renderAll();
+    IT=a.data||[]; HOLD=h.data||[]; FEEDS=(fd&&fd.data)||[]; renderAll(); loadCal();
+  }
+
+  function dkey(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function calDays(){ /* events bucketed by local day for the next 14 days */
+    var days={}, order=[], t0=new Date(); t0.setHours(0,0,0,0);
+    for(var i=0;i<14;i++){var d=new Date(t0);d.setDate(t0.getDate()+i);var k=dkey(d);days[k]={date:d,list:[]};order.push(k);}
+    CALEV.forEach(function(e){
+      if(e.allDay){var s0=new Date(e.start+'T00:00:00'), e0=new Date(e.end+'T00:00:00'); if(!(e0>s0)){e0=new Date(s0);e0.setDate(s0.getDate()+1);}
+        for(var d=new Date(s0);d<e0;d.setDate(d.getDate()+1)){var k=dkey(d);if(days[k])days[k].list.push(e);}}
+      else{var k2=dkey(new Date(e.start));if(days[k2])days[k2].list.push(e);}
+    });
+    return order.map(function(k){return days[k];});
+  }
+  function calToday(){var d=calDays()[0];return d?d.list:[];}
+  function calRow(e){var r=mk('div','row');r.appendChild(mk('span','time',e.allDay?'All day':new Date(e.start).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).replace(' ','')));
+    var g=mk('span','grow',e.title); if(e.location)g.appendChild(mk('span','sub',e.location)); r.appendChild(g); r.appendChild(mk('span','tag',e.owner||e.feed)); return r;}
+  function renderCal(){
+    var fb=document.getElementById('cal-feeds'), eb=document.getElementById('cal-events'), tb=document.getElementById('today-cal');
+    fb.textContent=''; eb.textContent=''; tb.textContent='';
+    if(!FEEDS.length) fb.appendChild(mk('p','note','No calendars linked yet.'));
+    FEEDS.forEach(function(f){var r=mk('button','row rowbtn');r.type='button';var g=mk('span','grow',f.name);
+      var pr=CALPROB.filter(function(x){return x.feed===f.name;})[0]; g.appendChild(mk('span','sub'+(pr?' bad':''),pr?pr.message:'Linked'));
+      r.appendChild(g);r.appendChild(mk('span','tag',f.owner));r.addEventListener('click',function(){openEd('feeds',{id:f.id,title:f.name,detail:f.owner,tag:f.url});});fb.appendChild(r);});
+    fb.appendChild(addBtn('feeds'));
+    if(!FEEDS.length){eb.appendChild(mk('p','note','Link a calendar below to see your events here.'));return;}
+    if(calState){eb.appendChild(mk('p','note',calState));if(calState!=='Loading your calendars...')return;}
+    var any=false, names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    calDays().forEach(function(d,i){if(!d.list.length)return;any=true;
+      eb.appendChild(mk('div','dayhead',i===0?'Today':i===1?'Tomorrow':names[d.date.getDay()]+' '+d.date.getDate()+' '+mon[d.date.getMonth()]));
+      d.list.forEach(function(e){eb.appendChild(calRow(e));});});
+    if(!any&&!calState) eb.appendChild(mk('p','note','Nothing in the next 14 days.'));
+    calToday().forEach(function(e){tb.appendChild(calRow(e));});
+  }
+  async function loadCal(){
+    if(!FEEDS.length){CALEV=[];CALPROB=[];calState='';renderCal();renderLeads();return;}
+    calState=CALEV.length?'':'Loading your calendars...'; renderCal();
+    var r; try{r=await sb.functions.invoke('calendar');}catch(e){r={error:e};}
+    if(r.error||!r.data||r.data.error){calState='Could not load your calendars. Reload to try again.';CALEV=[];}
+    else{calState='';CALEV=r.data.events||[];CALPROB=r.data.problems||[];}
+    renderCal(); renderLeads();
   }
   var ed=document.getElementById('ed'), edMsg=document.getElementById('ed-msg');
   function field(n,label,val,num){var l=document.getElementById('ed-l'+n), i=document.getElementById(['','ed-title','ed-detail','ed-tag'][n]);
@@ -697,6 +753,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     var c=cfg(sec); edCtx={sec:sec,it:it}; edMsg.textContent='';
     document.getElementById('ed-head').textContent=(it?'Edit ':'Add ')+c.name;
     field(1,c.t,it&&it.title); var nm=c.kind==='hold'||c.kind==='budget'||c.kind==='money'; field(2,c.d,it&&it.detail,nm); field(3,c.g,it&&it.tag,nm); if(c.kind==='budget')document.getElementById('ed-detail').required=false;
+    var tg=document.getElementById('ed-tag'); tg.maxLength=c.kind==='feed'?1000:60; tg.autocapitalize=c.kind==='feed'?'off':'sentences';
     document.getElementById('ed-del').hidden=!it; ed.hidden=false; document.getElementById('ed-title').focus();
   }
   function closeEd(){ed.hidden=true;edCtx=null;}
@@ -708,7 +765,11 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     var t=document.getElementById('ed-title').value.trim(), d=document.getElementById('ed-detail').value.trim(), g=document.getElementById('ed-tag').value.trim();
     if(!t){edMsg.textContent='Type something first.';return;}
     sv.disabled=true;
-    if(c.sec==='holdings'){
+    if(c.sec==='feeds'){
+      if(!/^(https|webcal):\/\//i.test(g)){sv.disabled=false;edMsg.textContent='Paste the calendar link. It starts with webcal:// or https://';return;}
+      var row={name:t,owner:d||'Family',url:g};
+      r=c.it?await sb.from('calendar_feeds').update(row).eq('id',c.it.id):await sb.from('calendar_feeds').insert(row);
+    } else if(c.sec==='holdings'){
       var u=Number(d.replace(/,/g,'')), pr=Number(g.replace(/[$,]/g,'')); 
       if(!(u>=0)||!(pr>=0)||d===''||g===''){sv.disabled=false;edMsg.textContent='Units and purchase price must be numbers.';return;}
       var code=t.toUpperCase();
@@ -727,6 +788,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(function(){b.dataset.sure='';b.textContent='Delete';},4000);return;}
     b.dataset.sure='';b.textContent='Delete';
     if(c.sec==='holdings') r=await sb.from('holdings').delete().eq('code',c.it.id);
+    else if(c.sec==='feeds') r=await sb.from('calendar_feeds').delete().eq('id',c.it.id);
     else { if(c.sec==='people') await sb.from('items').delete().like('section','p.'+c.it.id+'.%'); r=await sb.from('items').delete().eq('id',c.it.id); }
     if(r.error){edMsg.textContent='Could not delete. '+(r.error.message||'Try again.');return;}
     closeEd(); sync();
