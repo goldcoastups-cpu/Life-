@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Life">
+<meta name="theme-color" content="#EFF0F7">
+<title>Life Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-width column, sticky header with scrolling tab strip, stacked cards per tab. */
+:root{
+  color-scheme: light;
+  --bg:#EFF0F7; --surface:#FFFFFF; --text:#1F2340; --muted:#595D7A; --line:#DCDDEA;
+  --accent:#4B55C4; --accent-soft:#E4E6F8; --second:#B8457A; --second-soft:#F8E3EC;
+  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 0 8px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{margin:0;font-family:var(--display);font-size:26px;line-height:1.1;font-weight:700}
+.date{font-size:14px;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 15px var(--body);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--second);outline-offset:2px}
+main{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+section[hidden]{display:none}
+section{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.lead{background:var(--accent);border-color:var(--accent);color:#fff}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.lead .eyebrow{color:#fff}
+h2{margin:0;font-family:var(--display);font-size:20px;line-height:1.2;font-weight:600;text-wrap:balance}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .grow{flex:1;min-width:0}
+.sub{display:block;font-size:13px;color:var(--muted)}
+.chip{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--text)}
+.chip.due{background:var(--second-soft)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.dot.due{background:var(--second)}
+.time{flex:none;width:58px;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #fff;background:#fff;color:var(--accent);font:700 15px var(--body);cursor:pointer}
+.btn.ghost{background:transparent;color:#fff}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.check input:checked + span{text-decoration:line-through;color:var(--muted)}
+.avatar{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;font:700 15px var(--display);color:var(--text)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{min-height:52px;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+.day b{font-size:16px;color:var(--text);font-variant-numeric:tabular-nums}
+.day.on{background:var(--accent);color:#fff}.day.on b{color:#fff}
+.meter{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.meter.due i{background:var(--second)}
+.val{flex:none;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+a{color:var(--accent);font-weight:600}
+.pane{display:flex;flex-direction:column;gap:14px}.pane[hidden]{display:none}
+.tab.sub[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#fff}
+.val.up{color:var(--accent)}.val.down{color:var(--second)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.scheme{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.scheme span{font-size:13px;font-weight:600;color:var(--muted);flex:1;min-width:120px}
+.scheme button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:600 14px var(--body);cursor:pointer}
+.scheme button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{min-height:76px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;font:600 16px var(--body);color:var(--text);cursor:pointer}
+.tile small{font-size:13px;font-weight:500;color:var(--muted)}
+.tile .state{display:flex;align-items:center;gap:8px}
+.people{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px}
+.person{flex:none;min-width:64px;min-height:76px;background:transparent;border:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 13px var(--body);color:var(--text);cursor:pointer;border-radius:12px}
+.person .avatar{width:48px;height:48px}
+.person[aria-pressed="true"] .avatar{background:var(--accent);color:#fff}
+@media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top"><h1>Life Dashboard</h1><span class="date" id="date">Today</span></div>
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-t="today" aria-selected="true">Today</button>
+    <button class="tab" role="tab" data-t="health" aria-selected="false">Health</button>
+    <button class="tab" role="tab" data-t="family" aria-selected="false">Family</button>
+    <button class="tab" role="tab" data-t="finance" aria-selected="false">Finance</button>
+    <button class="tab" role="tab" data-t="events" aria-selected="false">Events</button>
+    <button class="tab" role="tab" data-t="calendar" aria-selected="false">Calendar</button>
+    <button class="tab" role="tab" data-t="reminders" aria-selected="false">Reminders</button>
+  </div>
+</header>
+
+<main>
+<p class="note">Items are examples, except the dated Finance news.</p>
+
+<section id="today">
+  <div class="card lead">
+    <span class="eyebrow">Needs you now</span>
+    <h2>School note is due tomorrow</h2>
+    <div class="actions"><button class="btn" type="button" data-done>Mark done</button><button class="btn ghost" type="button" data-done>Snooze to tonight</button></div>
+  </div>
+  <div class="tiles">
+    <button class="tile" type="button" data-go="family"><span class="state"><span class="dot due"></span>Family</span><small>2 things due</small></button>
+    <button class="tile" type="button" data-go="health"><span class="state"><span class="dot due"></span>Health</span><small>Dentist due</small></button>
+    <button class="tile" type="button" data-go="finance"><span class="state"><span class="dot"></span>Finance</span><small>Rego in 9 days</small></button>
+    <button class="tile" type="button" data-go="events"><span class="state"><span class="dot"></span>Events</span><small>Party on Saturday</small></button>
+    <button class="tile" type="button" data-go="calendar"><span class="state"><span class="dot due"></span>Calendar</span><small>1 clash this week</small></button>
+    <button class="tile" type="button" data-go="reminders"><span class="state"><span class="dot"></span>Reminders</span><small>5 open</small></button>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Schedule</span>
+    <div class="row"><span class="time">9:00am</span><span class="grow">Swimming lesson<span class="sub">Pack togs and towel</span></span></div>
+    <div class="row"><span class="time">1:00pm</span><span class="grow">Family lunch</span></div>
+    <div class="row"><span class="time">6:30pm</span><span class="grow">Dinner booking</span></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Markets</span>
+    <div class="row"><span class="grow">Index funds<span class="sub">Summary appears here once prices are connected</span></span><span class="val">n/a</span></div>
+  </div>
+</section>
+
+<section id="health" hidden>
+  <div class="card">
+    <span class="eyebrow">Check-ups</span>
+    <div class="row"><span class="grow">Dentist<span class="sub">Me</span></span><span class="chip due">Due</span></div>
+    <div class="row"><span class="grow">Skin check<span class="sub">Me</span></span><span class="chip">Booked</span></div>
+    <div class="row"><span class="grow">GP check<span class="sub">Kids</span></span><span class="chip">March</span></div>
+    <div class="row"><span class="grow">Eye test<span class="sub">Wife</span></span><span class="chip">2027</span></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">This week</span>
+    <div><span>Exercise, 3 of 5 days</span><div class="meter"><i style="width:60%"></i></div></div>
+    <div><span>Sleep by 10:30pm, 2 of 7 nights</span><div class="meter due"><i style="width:29%"></i></div></div>
+  </div>
+</section>
+
+<section id="family" hidden>
+  <div class="card">
+    <span class="eyebrow">People</span>
+    <div class="people" id="people"></div>
+  </div>
+  <div class="card lead">
+    <span class="eyebrow" id="p-eyebrow">Next for Wife</span>
+    <h2 id="p-next">Plan date night</h2>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Open with them</span>
+    <div id="p-rows"></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Key dates</span>
+    <div id="p-dates"></div>
+  </div>
+</section>
+
+<section id="finance" hidden>
+  <div class="tabs" role="group" aria-label="Finance views">
+    <button class="tab sub" type="button" data-f="f-prop" aria-pressed="true">Property</button>
+    <button class="tab sub" type="button" data-f="f-opp" aria-pressed="false">Opportunities</button>
+    <button class="tab sub" type="button" data-f="f-watch" aria-pressed="false">My funds</button>
+    <button class="tab sub" type="button" data-f="f-bills" aria-pressed="false">Bills</button>
+  </div>
+  <div class="pane" id="f-prop">
+  <div class="card">
+    <span class="eyebrow">Listed property, week to 27 Nov 2026</span>
+    <div class="row"><span class="grow">ASX 200 property index<span class="sub">It fell 2.37% the week before</span></span><span class="val up">+1.86%</span></div>
+    <div class="row"><span class="dot"></span><span class="grow">Mirvac kept its full-year guidance at its AGM</span></div>
+    <div class="row"><span class="dot due"></span><span class="grow">Cash rate is 4.85% after five rises in 2026<span class="sub">Next decision 8 December</span></span></div>
+    <p class="note">Weekly moves below are a snapshot gathered 29 Nov 2026, not a live feed. Source: <a href="https://propertymarkets.news/asx-areit-weekly-update-27-11-2026/">Property Markets News</a>. Stockland is not in that list.</p>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Industrial and logistics</span>
+    <div class="row"><span class="grow">Goodman Group</span><span class="val up">+3.2%</span></div>
+    <div class="row"><span class="grow">Dexus Industria REIT</span><span class="val up">+1.4%</span></div>
+    <div class="row"><span class="grow">Centuria Industrial REIT</span><span class="val up">+1.0%</span></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Shopping centres and retail</span>
+    <div class="row"><span class="grow">BWP Trust</span><span class="val up">+3.8%</span></div>
+    <div class="row"><span class="grow">Charter Hall Retail REIT</span><span class="val up">+3.1%</span></div>
+    <div class="row"><span class="grow">Vicinity Centres</span><span class="val up">+2.9%</span></div>
+    <div class="row"><span class="grow">HomeCo Daily Needs REIT</span><span class="val up">+2.5%</span></div>
+    <div class="row"><span class="grow">Region</span><span class="val up">+2.1%</span></div>
+    <div class="row"><span class="grow">Scentre Group</span><span class="val up">+1.1%</span></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Office and mixed</span>
+    <div class="row"><span class="grow">GDI Property Group</span><span class="val up">+3.7%</span></div>
+    <div class="row"><span class="grow">Dexus</span><span class="val up">+2.6%</span></div>
+    <div class="row"><span class="grow">Centuria Office REIT</span><span class="val up">+2.0%</span></div>
+    <div class="row"><span class="grow">Growthpoint Properties</span><span class="val up">+2.0%</span></div>
+    <div class="row"><span class="grow">Cromwell Property Group</span><span class="val down">−1.5%</span></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Diversified and developers</span>
+    <div class="row"><span class="grow">Abacus Property Group</span><span class="val up">+4.3%</span></div>
+    <div class="row"><span class="grow">Mirvac Group</span><span class="val up">+2.4%</span></div>
+    <div class="row"><span class="grow">GPT Group</span><span class="val up">+0.5%</span></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Fund managers</span>
+    <div class="row"><span class="grow">HMC Capital</span><span class="val up">+5.7%</span></div>
+    <div class="row"><span class="grow">Qualitas</span><span class="val up">+4.6%</span></div>
+    <div class="row"><span class="grow">Charter Hall Group</span><span class="val up">+1.3%</span></div>
+    <div class="row"><span class="grow">360 Capital Group</span><span class="val down">−3.2%</span></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Specialist</span>
+    <div class="row"><span class="grow">Arena Group</span><span class="val up">+4.7%</span></div>
+    <div class="row"><span class="grow">Charter Hall Education Trust</span><span class="val up">+3.9%</span></div>
+    <div class="row"><span class="grow">Waypoint REIT</span><span class="val up">+0.9%</span></div>
+    <div class="row"><span class="grow">Ingenia Communities</span><span class="val up">+0.6%</span></div>
+    <div class="row"><span class="grow">National Storage REIT</span><span class="val ">0.0%</span></div>
+  </div>
+  </div>
+  <div class="pane" id="f-opp" hidden>
+  <div class="card">
+    <span class="eyebrow">Trending sectors, week to 27 Nov 2026</span>
+    <div class="row"><span class="grow">Gold</span><span class="val up">+10.75%</span></div>
+    <div class="row"><span class="grow">Materials</span><span class="val up">+7.56%</span></div>
+    <div class="row"><span class="grow">Energy</span><span class="val up">+4.80%</span></div>
+    <div class="row"><span class="grow">Technology</span><span class="val up">+3.93%</span></div>
+    <div class="row"><span class="grow">Property trusts</span><span class="val up">+1.86%</span></div>
+    <p class="note">The ASX 200 rose 2.8% after falling 5.39% the week before. Sources: <a href="https://smallcaps.com.au/article/weekly-wrap-2026-11-27-99d1d520-fdfe-49b7-88fb-49376942ae5c">Small Caps</a>, <a href="https://www.fool.com.au/2026/11/29/asx-200-mining-shares-bounce-back-amid-impressive-broad-market-recovery/">Motley Fool Australia</a>.</p>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Floats and key dates</span>
+    <div class="row"><span class="time">30 Nov</span><span class="grow">ABC Commodities and Rio de Oro list<span class="sub">Mining explorers</span></span></div>
+    <div class="row"><span class="time">8 Dec</span><span class="grow">Reserve Bank rate decision<span class="sub">1:30pm Brisbane time. Market pricing points to a hold.</span></span><span class="chip due">Key date</span></div>
+    <div class="row"><span class="time">9 Dec</span><span class="grow">M Battery Materials lists<span class="sub">Graphite and vanadium explorer, Queensland</span></span></div>
+    <div class="row"><span class="time">10 Dec</span><span class="grow">Alvear Tungsten lists<span class="sub">Tungsten developer</span></span></div>
+    <p class="note">Sources: <a href="https://www.asx.com.au/listings/upcoming-floats-and-listings">ASX upcoming floats</a>, <a href="https://dilutionlens.com/ipos/">Dilution Lens</a>, <a href="https://centralbank.watch/reserve-bank-of-australia/">Central Bank Watch</a>.</p>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Start-ups that raised this week</span>
+    <div class="row"><span class="grow">Myriota<span class="sub">Satellite connectivity, Adelaide. Series C, first close.</span></span><span class="val">$60m</span></div>
+    <div class="row"><span class="grow">Safewill<span class="sub">Online estate planning, Sydney. Series C.</span></span><span class="val">$15m</span></div>
+    <div class="row"><span class="grow">WearOptimo<span class="sub">Health technology</span></span><span class="val">$7.75m</span></div>
+    <div class="row"><span class="grow">On The House<span class="sub">Free period products. Series A.</span></span><span class="val">$5.5m</span></div>
+    <p class="note">These rounds were funded by venture investors and are not open to the public. Start-up offers that are open to everyday investors are listed on crowdfunding platforms such as <a href="https://www.birchal.com/">Birchal</a>. Source: <a href="https://www.smartcompany.com.au/startupsmart/eight-aussie-startups-that-raised-111-2-million-this-week/">SmartCompany</a>.</p>
+  </div>
+  </div>
+  <div class="pane" id="f-watch" hidden>
+  <div class="card">
+    <span class="eyebrow">Watchlist</span>
+    <div class="row"><span class="grow">NDQ<span class="sub">Nasdaq 100 fund</span></span><span class="val">n/a</span></div>
+    <div class="row"><span class="grow">IHVV<span class="sub">S&amp;P 500 fund, hedged</span></span><span class="val">n/a</span></div>
+    <div class="row"><span class="grow">VGS<span class="sub">Global shares fund</span></span><span class="val">n/a</span></div>
+    <div class="row"><span class="grow">AUD/USD</span><span class="val">n/a</span></div>
+    <p class="note">Prices show n/a because no price feed is connected to this test page.</p>
+  </div>
+  </div>
+  <div class="pane" id="f-bills" hidden>
+  <div class="card">
+    <span class="eyebrow">Bills and renewals</span>
+    <div class="row"><span class="grow">Car rego</span><span class="chip due">9 days</span></div>
+    <div class="row"><span class="grow">Home insurance</span><span class="chip">3 weeks</span></div>
+  </div>
+  </div>
+</section>
+
+<section id="events" hidden>
+  <div class="card lead">
+    <span class="eyebrow">Next event, Saturday</span>
+    <h2>Kids birthday party</h2>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Prep</span>
+    <label class="check"><input type="checkbox" id="e1" checked><span>RSVP</span></label>
+    <label class="check"><input type="checkbox" id="e2"><span>Buy gift</span></label>
+    <label class="check"><input type="checkbox" id="e3"><span>Wrap gift and write card</span></label>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Coming up</span>
+    <div class="row"><span class="grow">Anniversary dinner<span class="sub">Not booked yet</span></span><span class="val">12 days</span></div>
+    <div class="row"><span class="grow">School concert</span><span class="val">2 weeks</span></div>
+    <div class="row"><span class="grow">Christmas lunch</span><span class="val">26 days</span></div>
+  </div>
+</section>
+
+<section id="calendar" hidden>
+  <div class="card">
+    <span class="eyebrow">This week</span>
+    <div class="week" id="week"></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Today</span>
+    <div class="row"><span class="time">9:00am</span><span class="grow">Swimming lesson<span class="sub">Family calendar</span></span></div>
+    <div class="row"><span class="time">1:00pm</span><span class="grow">Family lunch<span class="sub">Family calendar</span></span></div>
+    <div class="row"><span class="time">6:30pm</span><span class="grow">Dinner booking<span class="sub">My calendar</span></span></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Clash this week</span>
+    <div class="row"><span class="dot due"></span><span class="grow">Thursday: late on site and parent-teacher night<span class="sub">Both run past 5:30pm</span></span></div>
+  </div>
+</section>
+
+<section id="reminders" hidden>
+  <div class="card">
+    <span class="eyebrow">Today</span>
+    <label class="check"><input type="checkbox" id="r1"><span>Sign and return school note</span></label>
+    <label class="check"><input type="checkbox" id="r2"><span>Plan date night</span></label>
+  </div>
+  <div class="card">
+    <span class="eyebrow">This week</span>
+    <label class="check"><input type="checkbox" id="r3"><span>Call Mum</span></label>
+    <label class="check"><input type="checkbox" id="r4"><span>Pay car rego</span></label>
+    <label class="check"><input type="checkbox" id="r5"><span>Book dentist</span></label>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Repeating</span>
+    <div><span>Date night, every 2 weeks</span><div class="meter due"><i style="width:95%"></i></div></div>
+    <div><span>Call Mum, weekly</span><div class="meter"><i style="width:80%"></i></div></div>
+    <div><span>Car service, yearly</span><div class="meter"><i style="width:30%"></i></div></div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, names=['today','health','family','finance','events','calendar','reminders'];
+  var tabs=[].slice.call(document.querySelectorAll('.tab[data-t]'));
+  function show(n){
+    if(names.indexOf(n)<0) n='today';
+    names.forEach(function(x){document.getElementById(x).hidden=(x!==n);});
+    tabs.forEach(function(t){var on=t.dataset.t===n;t.setAttribute('aria-selected',on?'true':'false');if(on&&t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest'});});
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){location.hash=t.dataset.t;show(t.dataset.t);});});
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1));});
+  show(location.hash.slice(1));
+
+  var now=new Date(), dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('date').textContent=dn[now.getDay()]+' '+now.getDate()+' '+mn[now.getMonth()];
+  var w=document.getElementById('week'), start=new Date(now); start.setDate(now.getDate()-((now.getDay()+6)%7));
+  for(var i=0;i<7;i++){var d=new Date(start); d.setDate(start.getDate()+i);
+    var el=document.createElement('div'); el.className='day'+(d.toDateString()===now.toDateString()?' on':'');
+    el.appendChild(document.createTextNode(dn[d.getDay()])); var b=document.createElement('b'); b.textContent=d.getDate(); el.appendChild(b); w.appendChild(el);}
+
+  [].slice.call(document.querySelectorAll('[data-go]')).forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.go;show(b.dataset.go);window.scrollTo(0,0);});});
+  var P=[
+   {n:'Wife',next:'Plan date night',rows:[['Date night','19 days since the last one'],['Fix the side gate','Promised last weekend'],['Gift idea','Add ideas as you hear them']],dates:[['Anniversary','12 days'],['Birthday','4 months']]},
+   {n:'Kids',next:'Sign and return school note',rows:[['School note','Due tomorrow'],['Swimming lesson','Today, 9:00am'],['One-on-one time','Nothing planned this week']],dates:[['School concert','2 weeks'],['School holidays start','5 weeks']]},
+   {n:'Mum',next:'Call Mum by Sunday',rows:[['Weekly call','Last call 6 days ago'],['Visit','Nothing planned']],dates:[['Birthday','3 weeks']]},
+   {n:'Dad',next:'Nothing needed right now',rows:[['Weekly call','Last call 3 days ago']],dates:[['Birthday','7 months']]}
+  ];
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+  function fill(id,items,val){var box=document.getElementById(id);box.textContent='';items.forEach(function(it){var r=el('div','row'),g=el('span','grow',it[0]);
+    if(val){r.appendChild(g);r.appendChild(el('span','val',it[1]));}else{g.appendChild(el('span','sub',it[1]));r.appendChild(g);}box.appendChild(r);});}
+  var pb=document.getElementById('people');
+  function pick(i){var p=P[i];[].slice.call(pb.children).forEach(function(b,j){b.setAttribute('aria-pressed',j===i?'true':'false');});
+    document.getElementById('p-eyebrow').textContent='Next for '+p.n;document.getElementById('p-next').textContent=p.next;fill('p-rows',p.rows,false);fill('p-dates',p.dates,true);}
+  P.forEach(function(p,i){var b=el('button','person');b.type='button';b.appendChild(el('span','avatar',p.n.charAt(0)));b.appendChild(document.createTextNode(p.n));b.addEventListener('click',function(){pick(i);});pb.appendChild(b);});
+  pick(0);
+
+  var fb=[].slice.call(document.querySelectorAll('[data-f]'));
+  fb.forEach(function(b){b.addEventListener('click',function(){fb.forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',on?'true':'false');document.getElementById(x.dataset.f).hidden=!on;});});});
+
+  [].slice.call(document.querySelectorAll('[data-done]')).forEach(function(b){b.addEventListener('click',function(){
+    var c=b.closest('.card'); c.querySelector('h2').textContent='All clear for now'; c.querySelector('.eyebrow').textContent='Done'; c.querySelector('.actions').remove();});});
+})();
+</script>
+</body>
+</html>
