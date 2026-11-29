@@ -59,6 +59,14 @@ h2{margin:0;font-family:var(--display);font-size:20px;line-height:1.2;font-weigh
 .chip.due{background:var(--second-soft)}
 .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .dot.due{background:var(--second)}
+.qa{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.qa[hidden]{display:none}
+.qarow{display:flex;gap:8px}
+.qarow input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--line);padding:0 14px;font:500 16px var(--body);color:var(--text);background:var(--surface)}
+.qarow input::placeholder{color:var(--muted)}
+.qarow button{flex:none;width:48px;min-height:48px;border-radius:14px;border:0;background:var(--text);color:var(--bg);font:600 24px/1 var(--body);cursor:pointer}
+.qamsg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;color:var(--muted);padding:0 4px}.qamsg[hidden],.qachips[hidden]{display:none}
+.qamsg button,.qachips button{min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 14px;font:600 13px var(--body);color:var(--text);cursor:pointer}
+.qachips{display:flex;flex-wrap:wrap;gap:8px}
 .nbtns{display:flex;flex-wrap:wrap;gap:8px}.nbtns .add{margin-top:0}
 .cdot{flex:none;width:11px;height:11px;border-radius:50%;background:#9A8F84}
 .cdot.c-family{background:#1F8A70}.cdot.c-work{background:#3B6FD4}.cdot.c-health{background:#D1495B}.cdot.c-social{background:#8E5BD0}
@@ -267,6 +275,11 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 </header>
 
 <main>
+<form class="qa" id="qa" hidden autocomplete="off">
+  <div class="qarow"><input id="qa-in" type="text" maxlength="200" enterkeyhint="done" aria-label="Quick add" placeholder="Quick add: milk, dentist Fri 3pm"><button type="submit" id="qa-go" aria-label="Add">+</button></div>
+  <div class="qamsg" id="qa-msg" role="status" hidden><span id="qa-said"></span><button type="button" id="qa-move">Move</button></div>
+  <div class="qachips" id="qa-chips" hidden></div>
+</form>
 <div class="card auth" id="auth" hidden>
   <span class="eyebrow" id="auth-title">Sign in</span>
   <form id="auth-in">
@@ -288,7 +301,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 
 <section id="today">
   <div class="affirm" id="affirm" hidden>
-    <div><p id="affirm-text"></p><span class="affby" id="affirm-by"></span></div>
+    <div><p id="affirm-text"></p></div>
     <button class="affx" type="button" id="affirm-x" aria-label="Hide today's message">&#215;</button>
   </div>
   <div class="duo">
@@ -730,7 +743,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   var SB_URL='https://bvlxryllshnaqijgsrbe.supabase.co', SB_KEY='sb_publishable_a9TlUXh-UUbuV-K78RH-MA_fX3h_svb';
   var sbtn=document.getElementById('signin'), auth=document.getElementById('auth'), fin=document.getElementById('auth-in'), fpw=document.getElementById('auth-pw'), msg=document.getElementById('auth-msg'), ttl=document.getElementById('auth-title'), sb=null, who=null;
   function say(t){msg.textContent=t||'';}
-  function paint(){var ht=document.querySelector('[data-t="harry"]'); if(ht) ht.hidden=!!who&&who!=='Dad'; if(who){sync();} sbtn.textContent=who?who:'Sign in'; fin.hidden=!!who; fpw.hidden=!who; ttl.textContent=who?'Signed in as '+who:'Sign in';}
+  function paint(){var ht=document.querySelector('[data-t="harry"]'); if(ht) ht.hidden=!!who&&who!=='Dad'; if(who){sync();} sbtn.textContent=who?who:'Sign in'; fin.hidden=!!who; fpw.hidden=!who; var qf=document.getElementById('qa'); if(qf) qf.hidden=!who; ttl.textContent=who?'Signed in as '+who:'Sign in';}
   function busy(f,on){f.querySelector('button.go').disabled=on;}
   async function check(){
     var r=await sb.auth.getUser(); var u=r.data&&r.data.user; if(!u){who=null;paint();return false;}
@@ -891,6 +904,62 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     if(a.error||h.error){var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Could not load your data. Reload to try again.'; return;}
     IT=a.data||[]; HOLD=h.data||[]; FEEDS=(fd&&fd.data)||[]; OUT=(ob&&ob.data)||[]; renderAll(); loadCal(); notifUI();
   }
+
+  /* ---- Quick add: type anything, it is filed in the area it belongs to ---- */
+  var QA={'home.groceries':'Groceries','finance.buy':'Shopping list','reminders.today':'Reminders','outbox':'Calendar'}, qaLast=null;
+  var FOOD=/\b(milk|bread|eggs?|butter|cheese|yoghurt|yogurt|cream|chicken|beef|mince|steaks?|lamb|pork|bacon|ham|sausages?|fish|salmon|tuna|prawns|rice|pasta|noodles|flour|sugar|salt|pepper|olive oil|vinegar|sauce|tomato(es)?|potato(es)?|onions?|garlic|ginger|carrots?|broccoli|spinach|lettuce|cucumbers?|capsicums?|avocados?|mushrooms?|zucchinis?|corn|peas|beans|bananas?|apples?|oranges?|lemons?|limes?|berries|strawberries|blueberries|grapes|mango(es)?|watermelon|fruit|veg|veggies|vegetables|cereal|oats|muesli|coffee|tea|juice|soft drink|beer|wine|chips|biscuits|crackers|chocolate|ice cream|honey|jam|vegemite|peanut butter|nuts|tofu|wraps|bread rolls|nappies|wipes|formula|baby food|toilet paper|paper towels?|detergent|dishwashing liquid|dishwasher tablets|shampoo|conditioner|soap|toothpaste|deodorant|bin bags|glad wrap|foil|snacks|groceries)\b/i;
+  var DOW=['sun','mon','tue','wed','thu','fri','sat'], MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  function qaWhen(t){ /* pulls a date and a time out of the text; returns what is left */
+    var d=null, tm=null, now=new Date(), m;
+    function cut(re){var x=re.exec(t); if(x) t=(t.slice(0,x.index)+' '+t.slice(x.index+x[0].length)); return x;}
+    function day(n){var x=new Date(now.getFullYear(),now.getMonth(),now.getDate()+n);return x;}
+    if((m=cut(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i))){var h=+m[1]%12; if(m[3].toLowerCase()==='pm')h+=12; tm=[h,+(m[2]||0)];}
+    else if((m=cut(/\bat\s+(\d{1,2}):(\d{2})\b/i))){tm=[+m[1],+m[2]];}
+    else if(cut(/\b(?:at\s+)?(noon|midday)\b/i)){tm=[12,0];}
+    if(cut(/\b(today|tonight|this (?:morning|arvo|afternoon|evening))\b/i)) d=day(0);
+    else if(cut(/\b(tomorrow|tmrw|tmr)\b/i)) d=day(1);
+    else if((m=cut(/\b(?:on\s+|next\s+|this\s+)?(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)(?:day|sday|nesday|urday)?\b/i))){var w=DOW.indexOf(m[1].toLowerCase().slice(0,3)), diff=(w-now.getDay()+7)%7; d=day(diff===0?7:diff);}
+    else if((m=cut(/\b(?:on\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i))){d=new Date(now.getFullYear(),MON.indexOf(m[2].toLowerCase()),+m[1]); if(d<day(0))d.setFullYear(d.getFullYear()+1);}
+    else if((m=cut(/\b(?:on\s+)?(\d{1,2})\/(\d{1,2})\b/))){d=new Date(now.getFullYear(),+m[2]-1,+m[1]); if(d<day(0))d.setFullYear(d.getFullYear()+1);}
+    if(d&&isNaN(d)) d=null;
+    return {date:d,time:tm,rest:t.replace(/\s+(on|at|by)\s*$/i,'').replace(/\s{2,}/g,' ').trim()};
+  }
+  function qaSort(text){ /* decides the area and builds the record */
+    var w=qaWhen(text), t=w.rest, rem=/^(remind(er)?( me)?( to)?|remember( to)?|don'?t forget( to)?)\b[\s:,-]*/i, me=/^remind(er)? me\b/i.test(t);
+    var doing=/^(call|ring|pay|book|email|text|message|send|pick ?up|drop( off)?|renew|cancel|order|check|follow up|submit|lodge|return|fix|clean|wash|mow|organise|organize|ask|finish|sort)\b/i;
+    function cap(x){x=x.trim();return x.charAt(0).toUpperCase()+x.slice(1);}
+    function due(){if(!w.date&&!w.time)return null; var d=w.date?new Date(w.date):new Date(), h=w.time||[9,0]; d.setHours(h[0],h[1],0,0); if(!w.date&&d<new Date())d.setDate(d.getDate()+1); return d.toISOString();}
+    if(rem.test(t)) return {area:'reminders.today',rec:{title:cap(t.replace(rem,'')||t),tag:me?who:null,due_at:due()}};
+    if(w.date&&!doing.test(t)) return {area:'outbox',rec:{title:cap(t||text),event_date:localDT(w.date).slice(0,10),start_time:w.time?('0'+w.time[0]).slice(-2)+':'+('0'+w.time[1]).slice(-2):null}};
+    if(w.date||w.time) return {area:'reminders.today',rec:{title:cap(t),tag:null,due_at:due()}};
+    var bare=t.replace(/^(buy|get|grab|need|add|pick ?up|order|purchase)\s+(some\s+|more\s+|a\s+|an\s+)?/i,''), price=/\$\s?(\d[\d,.]*)/.exec(bare);
+    if(FOOD.test(bare)&&!price){var q=/^(\d+(?:\.\d+)?\s?(?:kg|g|l|ml|x|pack|packs|dozen)?)\s+(.+)$/i.exec(bare); return {area:'home.groceries',rec:{title:cap(q?q[2]:bare),tag:q?q[1].trim():null}};}
+    if(bare!==t||price) return {area:'finance.buy',rec:{title:cap(bare.replace(/\$\s?\d[\d,.]*/,'').replace(/\s{2,}/g,' ')||bare),tag:price?'$'+price[1]:null}};
+    return {area:'reminders.today',rec:{title:cap(t),tag:null,due_at:null}};
+  }
+  async function qaPut(area,rec){
+    if(area==='outbox'){var ev={title:rec.title,event_date:rec.event_date||localDT(new Date()).slice(0,10),start_time:rec.start_time||null,added_by:who}; return sb.from('calendar_outbox').insert(ev).select().single();}
+    var it={section:area,title:rec.title,tag:rec.tag||null}; if(area==='reminders.today'&&rec.due_at) it.due_at=rec.due_at; return sb.from('items').insert(it).select().single();
+  }
+  function qaSay(text,canMove){var m=document.getElementById('qa-msg'); m.hidden=false; document.getElementById('qa-said').textContent=text; document.getElementById('qa-move').hidden=!canMove; document.getElementById('qa-chips').hidden=true;}
+  function qaDone(area,row,rec){qaLast={area:area,id:row&&row.id,rec:rec}; var extra=''; if(area==='outbox')extra=', '+dueText(rec.event_date+'T'+(rec.start_time||'00:00')).replace(/ 12:00am$/,''); else if(rec.due_at)extra=', notifies '+dueText(rec.due_at);
+    qaSay('Added \u201C'+rec.title+'\u201D to '+QA[area]+extra,!!(row&&row.id)); sync();}
+  document.getElementById('qa').addEventListener('submit',async function(e){
+    e.preventDefault(); var inp=document.getElementById('qa-in'), v=inp.value.trim(), go=document.getElementById('qa-go'); if(!v||!sb||!who) return;
+    var p=qaSort(v); go.disabled=true; var r=await qaPut(p.area,p.rec); go.disabled=false;
+    if(r.error){qaSay('Could not add that. '+(r.error.message||'Try again.'),false);return;}
+    inp.value=''; qaDone(p.area,r.data,p.rec);
+  });
+  document.getElementById('qa-move').addEventListener('click',function(){
+    var box=document.getElementById('qa-chips'); box.textContent=''; box.hidden=false; if(!qaLast) return;
+    Object.keys(QA).forEach(function(a){ if(a===qaLast.area) return; var b=mk('button',null,QA[a]); b.type='button';
+      b.addEventListener('click',async function(){ var L=qaLast, rec={title:L.rec.title,tag:(a==='reminders.today'||L.area==='reminders.today')?null:L.rec.tag,due_at:L.rec.due_at,event_date:L.rec.event_date,start_time:L.rec.start_time};
+        if(a==='reminders.today'&&!rec.due_at&&rec.event_date){var d=new Date(rec.event_date+'T'+(rec.start_time||'09:00')); if(!isNaN(d))rec.due_at=d.toISOString();}
+        if(a==='outbox'&&!rec.event_date&&rec.due_at){var x=new Date(rec.due_at); rec.event_date=localDT(x).slice(0,10); rec.start_time=localDT(x).slice(11,16);}
+        var r=await qaPut(a,rec); if(r.error){qaSay('Could not move it. Try again.',true);return;}
+        await sb.from(L.area==='outbox'?'calendar_outbox':'items').delete().eq('id',L.id); qaDone(a,r.data,rec); });
+      box.appendChild(b); });
+  });
 
   /* ---- Reminder notifications on this phone ---- */
   var VAPID='BM6BqyiJfWQvJYugQ_9vnAuZI2-BpqYO6fSv4011q6dLNoisWskxGm1bAA2_h-ugrmHcu16xPWTBGWra36sm1sU';
@@ -1267,9 +1336,9 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     if(seen===key){el.hidden=true;return;}
     var day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000), off=0, P=(who&&typeof meP==='function')?meP():null;
     if(P){for(var i=0;i<P.title.length;i++)off+=P.title.charCodeAt(i)*7;}
-    var it=AFF[(day+off)%AFF.length], t=document.getElementById('affirm-text'), by=document.getElementById('affirm-by');
+    var it=AFF[(day+off)%AFF.length], t=document.getElementById('affirm-text');
     t.textContent='\u201C'+it.q+'\u201D'; t.className=it.q.length>110?'long':'';
-    by.textContent=it.a+(it.s?' \u00B7 '+it.s:''); el.hidden=false;
+    el.hidden=false;
     document.getElementById('affirm-x').onclick=function(){el.hidden=true;try{localStorage.setItem('fd-aff',key);}catch(e){}};
   }
   affirm();
