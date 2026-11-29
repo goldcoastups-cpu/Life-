@@ -193,6 +193,13 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 .cdet{margin-top:4px}
 .cdet summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer}
 .hl{color:var(--text);font-weight:600;text-decoration-color:var(--line)}
+.affirm{display:flex;align-items:flex-start;gap:10px;padding:14px 8px 14px 16px;border-radius:18px;background:var(--accent-soft);border:1px solid var(--line)}
+.affirm[hidden]{display:none}
+.affirm>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.affirm p{margin:0;font-size:19px;line-height:1.3;font-weight:600;text-wrap:balance}
+.affx{flex:none;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;border-radius:50%}
+@media (prefers-reduced-motion:no-preference){.affirm{animation:affin .5s ease both}}
+@keyframes affin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 .pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .pick button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 14px var(--body);cursor:pointer}
@@ -273,6 +280,10 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 <p class="note" id="ex-note">Items are examples until you sign in. Finance news is a dated snapshot.</p>
 
 <section id="today">
+  <div class="affirm" id="affirm" hidden>
+    <div><span class="eyebrow">For today</span><p id="affirm-text"></p></div>
+    <button class="affx" type="button" id="affirm-x" aria-label="Hide today's message">&#215;</button>
+  </div>
   <div class="duo">
     <div class="card lead wxcard" id="wxcard" data-wx="sun">
       <div class="rain" id="rain" aria-hidden="true"></div><div class="flash" aria-hidden="true"></div>
@@ -857,7 +868,7 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   }
   function renderAll(){
     [].slice.call(document.querySelectorAll('[data-sec]')).forEach(function(b){if(b.id!=='p-rows'&&b.id!=='p-dates')renderSec(b);});
-    renderWho(); greet(); renderFamily(); holdings(); renderLeads(); renderBudget(); renderCal();
+    renderWho(); greet(); affirm(); renderFamily(); holdings(); renderLeads(); renderBudget(); renderCal();
     var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Signed in. Tap any item to change it.'; var tm=document.getElementById('today-markets'); if(tm) tm.hidden=true;
   }
   async function sync(){
@@ -1182,6 +1193,19 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   }
   window.__showWeather=showWeather;
   monthCal(); loadWeather(); setInterval(loadWeather,30*60*1000);
+
+  /* ---- A short message for the day: one per day, hidden for the day once dismissed ---- */
+  var AFF=["You are doing better than you think.","Small steps today still move you forward.","Your family is lucky to have you.","Be where your feet are.","You have handled hard days before. You will handle this one.","Patience today is a gift to everyone at home.","Progress, not perfection.","The little moments are the big ones.","You are allowed to rest.","One thing at a time is still getting things done.","Lead with kindness, starting with yourself.","Today is a good day to say thank you.","You are building something that matters.","Slow down. The best parts are easy to miss.","Your effort counts, even when nobody sees it.","Show up, do your best, let go of the rest.","A calm you makes a calm home.","Be proud of how far you have come.","Listen first. It changes everything.","Good things take time, and you are giving them time.","You do not have to do it all today.","Someone small is learning from how you live.","Choose the walk, the call, or the hug.","You are stronger than this week feels.","Laugh at something today.","What you do every day matters more than what you do once.","Give today your attention, not your worry.","You are a good partner and a good parent.","Start where you are. Use what you have.","Finish today with nothing left unsaid to the people you love.","Breathe. You have time.","Your best is enough."];
+  function affirm(){
+    var el=document.getElementById('affirm'), now=new Date(), key=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate(), seen='';
+    try{seen=localStorage.getItem('fd-aff')||'';}catch(e){}
+    if(seen===key){el.hidden=true;return;}
+    var day=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,0))/86400000), off=0, P=(who&&typeof meP==='function')?meP():null;
+    if(P){for(var i=0;i<P.title.length;i++)off+=P.title.charCodeAt(i);}
+    document.getElementById('affirm-text').textContent=AFF[(day+off)%AFF.length]; el.hidden=false;
+    document.getElementById('affirm-x').onclick=function(){el.hidden=true;try{localStorage.setItem('fd-aff',key);}catch(e){}};
+  }
+  affirm();
 
   [].slice.call(document.querySelectorAll('[data-done]')).forEach(function(b){b.addEventListener('click',function(){
     var c=b.closest('.card'); c.querySelector('h2').textContent='All clear for now'; c.querySelector('.eyebrow').textContent='Done'; c.querySelector('.actions').remove();});});
