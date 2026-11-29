@@ -94,6 +94,21 @@ a{color:var(--accent);font-weight:600}
 .auth .msg{font-size:14px;margin:0;color:var(--second);font-weight:600}
 .auth form{display:flex;flex-direction:column;gap:10px}
 .auth[hidden],.auth form[hidden]{display:none}
+.sec{display:flex;flex-direction:column}
+.rowbtn{width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:0}
+.sec>.rowbtn:first-child,.sec>.row:first-child{border-top:0}
+.add{min-height:44px;align-self:flex-start;margin-top:8px;border:1px dashed var(--muted);border-radius:12px;background:none;padding:0 14px;font:600 14px var(--body);color:var(--accent);cursor:pointer}
+.editbtn{flex:none;min-height:44px;margin-left:auto;border:0;background:none;font:600 14px var(--body);color:var(--accent);cursor:pointer;padding:0 6px}
+.row .check{flex:1;min-width:0}
+.ed{position:fixed;inset:0;z-index:20;background:rgba(31,35,64,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.ed[hidden]{display:none}
+.ed form{width:100%;max-width:528px;max-height:100%;overflow:auto}
+.ed input{min-height:48px;border-radius:12px;border:1px solid var(--muted);padding:0 14px;font:500 17px var(--body);color:var(--text);background:var(--surface);width:100%}
+.ed label{font-size:14px;font-weight:600}
+.ed .go{min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:700 16px var(--body);cursor:pointer}
+.ed .msg{font-size:14px;margin:0;color:var(--second);font-weight:600}
+.plain{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 15px var(--body);cursor:pointer}
+.plain.danger{color:var(--second);margin-left:auto}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 </style>
 </head>
@@ -130,10 +145,10 @@ a{color:var(--accent);font-weight:600}
   </form>
   <p class="msg" id="auth-msg" role="status"></p>
 </div>
-<p class="note">Items are examples, except the dated Finance news.</p>
+<p class="note" id="ex-note">Items are examples until you sign in. Finance news is a dated snapshot.</p>
 
 <section id="today">
-  <div class="card lead">
+  <div class="card lead" id="lead-today">
     <span class="eyebrow">Needs you now</span>
     <h2>School note is due tomorrow</h2>
     <div class="actions"><button class="btn" type="button" data-done>Mark done</button><button class="btn ghost" type="button" data-done>Snooze to tonight</button></div>
@@ -148,9 +163,11 @@ a{color:var(--accent);font-weight:600}
   </div>
   <div class="card">
     <span class="eyebrow">Schedule</span>
+    <div class="sec" data-sec="today.schedule">
     <div class="row"><span class="time">9:00am</span><span class="grow">Swimming lesson<span class="sub">Pack togs and towel</span></span></div>
     <div class="row"><span class="time">1:00pm</span><span class="grow">Family lunch</span></div>
     <div class="row"><span class="time">6:30pm</span><span class="grow">Dinner booking</span></div>
+    </div>
   </div>
   <div class="card">
     <span class="eyebrow">Markets</span>
@@ -161,15 +178,19 @@ a{color:var(--accent);font-weight:600}
 <section id="health" hidden>
   <div class="card">
     <span class="eyebrow">Check-ups</span>
+    <div class="sec" data-sec="health.checkups">
     <div class="row"><span class="grow">Dentist<span class="sub">Harry</span></span><span class="chip due">Due</span></div>
     <div class="row"><span class="grow">Skin check<span class="sub">Harry</span></span><span class="chip">Booked</span></div>
     <div class="row"><span class="grow">GP check<span class="sub">Lando</span></span><span class="chip">March</span></div>
     <div class="row"><span class="grow">Eye test<span class="sub">Brook</span></span><span class="chip">2027</span></div>
+    </div>
   </div>
   <div class="card">
     <span class="eyebrow">This week</span>
+    <div class="sec" data-sec="health.week">
     <div><span>Exercise, 3 of 5 days</span><div class="meter"><i style="width:60%"></i></div></div>
     <div><span>Sleep by 10:30pm, 2 of 7 nights</span><div class="meter due"><i style="width:29%"></i></div></div>
+    </div>
   </div>
 </section>
 
@@ -181,6 +202,7 @@ a{color:var(--accent);font-weight:600}
   <div class="card lead">
     <span class="eyebrow" id="p-eyebrow">Next for Brook</span>
     <h2 id="p-next">Plan date night</h2>
+    <div class="actions" id="p-actions"></div>
   </div>
   <div class="card">
     <span class="eyebrow">Open with them</span>
@@ -297,28 +319,34 @@ a{color:var(--accent);font-weight:600}
   <div class="pane" id="f-bills" hidden>
   <div class="card">
     <span class="eyebrow">Bills and renewals</span>
+    <div class="sec" data-sec="finance.bills">
     <div class="row"><span class="grow">Car rego</span><span class="chip due">9 days</span></div>
     <div class="row"><span class="grow">Home insurance</span><span class="chip">3 weeks</span></div>
+    </div>
   </div>
   </div>
 </section>
 
 <section id="events" hidden>
-  <div class="card lead">
+  <div class="card lead" id="lead-events">
     <span class="eyebrow">Next event, Saturday</span>
     <h2>Kids birthday party</h2>
   </div>
   <div class="card">
     <span class="eyebrow">Prep</span>
+    <div class="sec" data-sec="events.prep">
     <label class="check"><input type="checkbox" id="e1" checked><span>RSVP</span></label>
     <label class="check"><input type="checkbox" id="e2"><span>Buy gift</span></label>
     <label class="check"><input type="checkbox" id="e3"><span>Wrap gift and write card</span></label>
+    </div>
   </div>
   <div class="card">
     <span class="eyebrow">Coming up</span>
+    <div class="sec" data-sec="events.upcoming">
     <div class="row"><span class="grow">Anniversary dinner<span class="sub">Not booked yet</span></span><span class="val">12 days</span></div>
     <div class="row"><span class="grow">School concert</span><span class="val">2 weeks</span></div>
     <div class="row"><span class="grow">Christmas lunch</span><span class="val">26 days</span></div>
+    </div>
   </div>
 </section>
 
@@ -329,36 +357,64 @@ a{color:var(--accent);font-weight:600}
   </div>
   <div class="card">
     <span class="eyebrow">Today</span>
+    <div class="sec" data-sec="today.schedule">
     <div class="row"><span class="time">9:00am</span><span class="grow">Swimming lesson<span class="sub">Family calendar</span></span></div>
     <div class="row"><span class="time">1:00pm</span><span class="grow">Family lunch<span class="sub">Family calendar</span></span></div>
     <div class="row"><span class="time">6:30pm</span><span class="grow">Dinner booking<span class="sub">My calendar</span></span></div>
+    </div>
   </div>
   <div class="card">
     <span class="eyebrow">Clash this week</span>
+    <div class="sec" data-sec="calendar.clash">
     <div class="row"><span class="dot due"></span><span class="grow">Thursday: late on site and parent-teacher night<span class="sub">Both run past 5:30pm</span></span></div>
+    </div>
   </div>
 </section>
 
 <section id="reminders" hidden>
   <div class="card">
     <span class="eyebrow">Today</span>
+    <div class="sec" data-sec="reminders.today">
     <label class="check"><input type="checkbox" id="r1"><span>Sign and return school note</span></label>
     <label class="check"><input type="checkbox" id="r2"><span>Plan date night</span></label>
+    </div>
   </div>
   <div class="card">
     <span class="eyebrow">This week</span>
+    <div class="sec" data-sec="reminders.week">
     <label class="check"><input type="checkbox" id="r3"><span>Call Mum</span></label>
     <label class="check"><input type="checkbox" id="r4"><span>Pay car rego</span></label>
     <label class="check"><input type="checkbox" id="r5"><span>Book dentist</span></label>
+    </div>
   </div>
   <div class="card">
     <span class="eyebrow">Repeating</span>
+    <div class="sec" data-sec="reminders.repeat">
     <div><span>Date night, every 2 weeks</span><div class="meter due"><i style="width:95%"></i></div></div>
     <div><span>Call Mum, weekly</span><div class="meter"><i style="width:80%"></i></div></div>
     <div><span>Car service, yearly</span><div class="meter"><i style="width:30%"></i></div></div>
+    </div>
   </div>
 </section>
 </main>
+
+<div class="ed" id="ed" hidden>
+  <form class="card" id="ed-form">
+    <span class="eyebrow" id="ed-head">Edit</span>
+    <label for="ed-title" id="ed-l1">What</label>
+    <input id="ed-title" type="text" required maxlength="300" autocomplete="off">
+    <label for="ed-detail" id="ed-l2">Note</label>
+    <input id="ed-detail" type="text" maxlength="300" autocomplete="off">
+    <label for="ed-tag" id="ed-l3">When</label>
+    <input id="ed-tag" type="text" maxlength="60" autocomplete="off">
+    <p class="msg" id="ed-msg" role="status"></p>
+    <div class="actions">
+      <button class="go" type="submit" id="ed-save">Save</button>
+      <button class="plain" type="button" id="ed-cancel">Cancel</button>
+      <button class="plain danger" type="button" id="ed-del">Delete</button>
+    </div>
+  </form>
+</div>
 </div>
 
 <script src="vendor/supabase.js"></script>
@@ -405,7 +461,7 @@ a{color:var(--accent);font-weight:600}
   var SB_URL='https://bvlxryllshnaqijgsrbe.supabase.co', SB_KEY='sb_publishable_a9TlUXh-UUbuV-K78RH-MA_fX3h_svb';
   var sbtn=document.getElementById('signin'), auth=document.getElementById('auth'), fin=document.getElementById('auth-in'), fpw=document.getElementById('auth-pw'), msg=document.getElementById('auth-msg'), ttl=document.getElementById('auth-title'), sb=null, who=null;
   function say(t){msg.textContent=t||'';}
-  function paint(){try{holdings();}catch(e){} sbtn.textContent=who?who:'Sign in'; fin.hidden=!!who; fpw.hidden=!who; ttl.textContent=who?'Signed in as '+who:'Sign in';}
+  function paint(){if(who){sync();} sbtn.textContent=who?who:'Sign in'; fin.hidden=!!who; fpw.hidden=!who; ttl.textContent=who?'Signed in as '+who:'Sign in';}
   function busy(f,on){f.querySelector('button.go').disabled=on;}
   async function check(){
     var r=await sb.auth.getUser(); var u=r.data&&r.data.user; if(!u){who=null;paint();return false;}
@@ -415,19 +471,6 @@ a{color:var(--accent);font-weight:600}
     who=m.data[0].name;paint();return true;
   }
 
-  function money(n){return '$'+Number(n).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});}
-  async function holdings(){
-    var box=document.getElementById('hold-rows');
-    function line(a,b,c){var r=mk('div','row'),g=mk('span','grow',a);if(b)g.appendChild(mk('span','sub',b));r.appendChild(g);if(c)r.appendChild(mk('span','val',c));return r;}
-    box.textContent='';
-    if(!who||!sb){box.appendChild(line('Sign in to see your units and cost','These are kept in your private database, not on this public page'));return;}
-    var q=await sb.from('holdings').select('code,units,purchase_price').order('code');
-    if(q.error){box.appendChild(line('Could not load your holdings','Reload and try again'));return;}
-    var total=0;
-    q.data.forEach(function(h){var cost=Number(h.units)*Number(h.purchase_price);total+=cost;
-      box.appendChild(line(h.code,Number(h.units).toLocaleString('en-AU')+' units at $'+Number(h.purchase_price),money(cost)));});
-    box.appendChild(line('Total cost','Market value needs a price feed',money(total)));
-  }
   try{ if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);check();} }catch(e){sb=null;}
   paint();
   sbtn.addEventListener('click',function(){
@@ -447,7 +490,151 @@ a{color:var(--accent);font-weight:600}
     if(r.error){say(r.error.message||'Could not change the password.');return;}
     document.getElementById('newpass').value='';say('Password changed.');
   });
-  document.getElementById('auth-out').addEventListener('click',async function(){await sb.auth.signOut();who=null;paint();say('Signed out.');});
+  document.getElementById('auth-out').addEventListener('click',async function(){await sb.auth.signOut();location.reload();});
+
+  /* ---- Editable data: everything below runs only once someone is signed in ---- */
+  var IT=[], HOLD=[], selP=null, edCtx=null;
+  var CFG={
+    'today.schedule':{kind:'time',name:'schedule item',t:'What',d:'Note',g:'Time, for example 9:00am'},
+    'health.checkups':{kind:'chip',name:'check-up',t:'Check-up',d:'Who',g:'Status, for example Due or Booked'},
+    'health.week':{kind:'val',name:'habit',t:'Habit',d:'Note',g:'Progress, for example 3 of 5'},
+    'finance.bills':{kind:'chip',name:'bill',t:'Bill or renewal',d:'Note',g:'Due, for example 9 days'},
+    'events.prep':{kind:'check',name:'prep task',t:'Task',d:'',g:''},
+    'events.upcoming':{kind:'val',name:'event',t:'Event',d:'Note',g:'When, for example 12 days'},
+    'calendar.clash':{kind:'val',name:'clash',t:'What clashes',d:'Note',g:''},
+    'reminders.today':{kind:'check',name:'reminder',t:'Reminder',d:'',g:''},
+    'reminders.week':{kind:'check',name:'reminder',t:'Reminder',d:'',g:''},
+    'reminders.repeat':{kind:'val',name:'repeating item',t:'What',d:'Note',g:'How often, for example weekly'},
+    'people':{kind:'person',name:'person',t:'Name',d:'Next thing to do for them',g:''},
+    'holdings':{kind:'hold',name:'holding',t:'Code, for example NDQ',d:'Units',g:'Purchase price'}
+  };
+  function cfg(sec){
+    if(sec.indexOf('p.')===0) return /\.open$/.test(sec)?{kind:'val',name:'item',t:'What',d:'Note',g:''}:{kind:'val',name:'date',t:'Date, for example Birthday',d:'',g:'When, for example 12 days'};
+    return CFG[sec];
+  }
+  function inSec(sec){return IT.filter(function(x){return x.section===sec;});}
+  function mins(t){var m=/^\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i.exec(t||'');if(!m)return 9999;var h=+m[1]%12;if((m[3]||'').toLowerCase()==='pm')h+=12;else if(!m[3])h=+m[1];return h*60+(+(m[2]||0));}
+  function money(n){return '$'+Number(n).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function addBtn(sec){var b=mk('button','add','+ Add '+cfg(sec).name);b.type='button';b.addEventListener('click',function(){openEd(sec,null);});return b;}
+  function rowFor(sec,it){
+    var c=cfg(sec), r;
+    if(c.kind==='check'){
+      r=mk('div','row'); var l=mk('label','check'), i=document.createElement('input'); i.type='checkbox'; i.checked=!!it.done;
+      i.addEventListener('change',async function(){i.disabled=true;await sb.from('items').update({done:i.checked}).eq('id',it.id);sync();});
+      l.appendChild(i); l.appendChild(mk('span',null,it.title)); r.appendChild(l);
+      var e=mk('button','editbtn','Edit'); e.type='button'; e.setAttribute('aria-label','Edit '+it.title); e.addEventListener('click',function(){openEd(sec,it);}); r.appendChild(e);
+      return r;
+    }
+    r=mk('button','row rowbtn'); r.type='button'; r.addEventListener('click',function(){openEd(sec,it);});
+    if(c.kind==='time') r.appendChild(mk('span','time',it.tag||''));
+    var g=mk('span','grow',it.title); if(it.detail) g.appendChild(mk('span','sub',it.detail)); r.appendChild(g);
+    if(c.kind==='chip'&&it.tag) r.appendChild(mk('span','chip'+(/due|overdue/i.test(it.tag)?' due':''),it.tag));
+    if(c.kind==='val'&&it.tag) r.appendChild(mk('span','val',it.tag));
+    return r;
+  }
+  function renderSec(box){
+    var sec=box.dataset.sec; if(!sec){box.textContent='';return;}
+    var list=inSec(sec); if(cfg(sec).kind==='time') list=list.slice().sort(function(a,b){return mins(a.tag)-mins(b.tag);});
+    box.textContent='';
+    if(!list.length) box.appendChild(mk('p','note','Nothing here yet.'));
+    list.forEach(function(it){box.appendChild(rowFor(sec,it));});
+    box.appendChild(addBtn(sec));
+  }
+  function renderFamily(){
+    var ppl=inSec('people'), box=document.getElementById('people'), act=document.getElementById('p-actions');
+    if(!ppl.some(function(x){return x.id===selP;})) selP=ppl.length?ppl[0].id:null;
+    box.textContent='';
+    ppl.forEach(function(pn){var b=mk('button','person');b.type='button';b.setAttribute('aria-pressed',pn.id===selP?'true':'false');
+      b.appendChild(mk('span','avatar',pn.title.charAt(0).toUpperCase()));b.appendChild(document.createTextNode(pn.title));
+      b.addEventListener('click',function(){selP=pn.id;renderFamily();});box.appendChild(b);});
+    var plus=mk('button','person');plus.type='button';plus.appendChild(mk('span','avatar','+'));plus.appendChild(document.createTextNode('Add'));
+    plus.addEventListener('click',function(){openEd('people',null);});box.appendChild(plus);
+    var cur=ppl.filter(function(x){return x.id===selP;})[0], rows=document.getElementById('p-rows'), dates=document.getElementById('p-dates');
+    rows.className='sec'; dates.className='sec'; act.textContent='';
+    if(!cur){document.getElementById('p-eyebrow').textContent='No one added yet';document.getElementById('p-next').textContent='Add your first person';
+      delete rows.dataset.sec; delete dates.dataset.sec; rows.textContent=''; dates.textContent=''; return;}
+    document.getElementById('p-eyebrow').textContent='Next for '+cur.title;
+    document.getElementById('p-next').textContent=cur.detail||'Nothing needed right now';
+    var eb=mk('button','btn ghost','Edit '+cur.title);eb.type='button';eb.addEventListener('click',function(){openEd('people',cur);});act.appendChild(eb);
+    rows.dataset.sec='p.'+cur.id+'.open'; dates.dataset.sec='p.'+cur.id+'.dates'; renderSec(rows); renderSec(dates);
+  }
+  function holdings(){
+    var box=document.getElementById('hold-rows'); box.className='sec'; box.textContent=''; var total=0;
+    if(!HOLD.length) box.appendChild(mk('p','note','Nothing here yet.'));
+    HOLD.forEach(function(h){var cost=Number(h.units)*Number(h.purchase_price);total+=cost;
+      var r=mk('button','row rowbtn');r.type='button';var g=mk('span','grow',h.code);g.appendChild(mk('span','sub',Number(h.units).toLocaleString('en-AU')+' units at $'+Number(h.purchase_price)));
+      r.appendChild(g);r.appendChild(mk('span','val',money(cost)));
+      r.addEventListener('click',function(){openEd('holdings',{id:h.code,title:h.code,detail:String(h.units),tag:String(h.purchase_price)});});box.appendChild(r);});
+    if(HOLD.length){var t=mk('div','row');var tg=mk('span','grow','Total cost');tg.appendChild(mk('span','sub','Market value needs a price feed'));t.appendChild(tg);t.appendChild(mk('span','val',money(total)));box.appendChild(t);}
+    box.appendChild(addBtn('holdings'));
+  }
+  function renderLeads(){
+    var lt=document.getElementById('lead-today'), fromToday=inSec('reminders.today').filter(function(x){return !x.done;}), open=fromToday.concat(inSec('reminders.week').filter(function(x){return !x.done;}));
+    var a=lt.querySelector('.actions'); if(!a){a=mk('div','actions');lt.appendChild(a);} a.textContent='';
+    lt.querySelector('.eyebrow').textContent='Needs you now';
+    if(open.length){var it=open[0]; lt.querySelector('h2').textContent=it.title;
+      var d=mk('button','btn','Mark done');d.type='button';d.addEventListener('click',async function(){d.disabled=true;await sb.from('items').update({done:true}).eq('id',it.id);sync();});a.appendChild(d);
+      if(it.section==='reminders.today'){var z=mk('button','btn ghost','Move to this week');z.type='button';z.addEventListener('click',async function(){z.disabled=true;await sb.from('items').update({section:'reminders.week'}).eq('id',it.id);sync();});a.appendChild(z);}
+    } else { lt.querySelector('h2').textContent='All clear for now';
+      var n=mk('button','btn','Add a reminder');n.type='button';n.addEventListener('click',function(){openEd('reminders.today',null);});a.appendChild(n); }
+    var le=document.getElementById('lead-events'), ev=inSec('events.upcoming');
+    le.querySelector('.eyebrow').textContent=ev.length?('Next event'+(ev[0].tag?', '+ev[0].tag:'')):'Next event';
+    le.querySelector('h2').textContent=ev.length?ev[0].title:'Nothing coming up';
+    var sub={family:inSec('people').length+' people',health:inSec('health.checkups').length+' check-ups',finance:inSec('finance.bills').length+' bills',
+      events:ev.length?ev[0].title:'Nothing coming up',calendar:inSec('today.schedule').length+' today',reminders:open.length+' open'};
+    [].slice.call(document.querySelectorAll('.tile')).forEach(function(t){var k=t.dataset.go;t.querySelector('small').textContent=sub[k];
+      t.querySelector('.dot').className='dot'+((k==='reminders'&&open.length)?' due':'');});
+  }
+  function renderAll(){
+    [].slice.call(document.querySelectorAll('[data-sec]')).forEach(function(b){if(b.id!=='p-rows'&&b.id!=='p-dates')renderSec(b);});
+    renderFamily(); holdings(); renderLeads();
+    var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Signed in. Tap any item to change it.';
+  }
+  async function sync(){
+    if(!sb||!who) return;
+    var a=await sb.from('items').select('*').order('created_at'), h=await sb.from('holdings').select('*').order('code');
+    if(a.error||h.error){var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Could not load your data. Reload to try again.'; return;}
+    IT=a.data||[]; HOLD=h.data||[]; renderAll();
+  }
+  var ed=document.getElementById('ed'), edMsg=document.getElementById('ed-msg');
+  function field(n,label,val,num){var l=document.getElementById('ed-l'+n), i=document.getElementById(['','ed-title','ed-detail','ed-tag'][n]);
+    l.hidden=i.hidden=!label; l.textContent=label; i.value=val||''; i.inputMode=num?'decimal':'text'; i.required=(n===1)||!!num&&!!label;}
+  function openEd(sec,it){
+    var c=cfg(sec); edCtx={sec:sec,it:it}; edMsg.textContent='';
+    document.getElementById('ed-head').textContent=(it?'Edit ':'Add ')+c.name;
+    field(1,c.t,it&&it.title); field(2,c.d,it&&it.detail,c.kind==='hold'); field(3,c.g,it&&it.tag,c.kind==='hold');
+    document.getElementById('ed-del').hidden=!it; ed.hidden=false; document.getElementById('ed-title').focus();
+  }
+  function closeEd(){ed.hidden=true;edCtx=null;}
+  document.getElementById('ed-cancel').addEventListener('click',closeEd);
+  ed.addEventListener('click',function(e){if(e.target===ed)closeEd();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ed.hidden)closeEd();});
+  document.getElementById('ed-form').addEventListener('submit',async function(e){
+    e.preventDefault(); if(!edCtx||!sb) return; var c=edCtx, sv=document.getElementById('ed-save'), r;
+    var t=document.getElementById('ed-title').value.trim(), d=document.getElementById('ed-detail').value.trim(), g=document.getElementById('ed-tag').value.trim();
+    if(!t){edMsg.textContent='Type something first.';return;}
+    sv.disabled=true;
+    if(c.sec==='holdings'){
+      var u=Number(d.replace(/,/g,'')), pr=Number(g.replace(/[$,]/g,'')); 
+      if(!(u>=0)||!(pr>=0)||d===''||g===''){sv.disabled=false;edMsg.textContent='Units and purchase price must be numbers.';return;}
+      var code=t.toUpperCase();
+      r=await sb.from('holdings').upsert({code:code,units:u,purchase_price:pr});
+      if(!r.error&&c.it&&c.it.id!==code) r=await sb.from('holdings').delete().eq('code',c.it.id);
+    } else if(c.it){ r=await sb.from('items').update({title:t,detail:d||null,tag:g||null}).eq('id',c.it.id); }
+    else { r=await sb.from('items').insert({section:c.sec,title:t,detail:d||null,tag:g||null}); }
+    sv.disabled=false;
+    if(r.error){edMsg.textContent='Could not save. '+(r.error.message||'Try again.');return;}
+    closeEd(); sync();
+  });
+  document.getElementById('ed-del').addEventListener('click',async function(){
+    if(!edCtx||!edCtx.it) return; var c=edCtx, b=document.getElementById('ed-del'), r;
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(function(){b.dataset.sure='';b.textContent='Delete';},4000);return;}
+    b.dataset.sure='';b.textContent='Delete';
+    if(c.sec==='holdings') r=await sb.from('holdings').delete().eq('code',c.it.id);
+    else { if(c.sec==='people') await sb.from('items').delete().like('section','p.'+c.it.id+'.%'); r=await sb.from('items').delete().eq('id',c.it.id); }
+    if(r.error){edMsg.textContent='Could not delete. '+(r.error.message||'Try again.');return;}
+    closeEd(); sync();
+  });
 
   [].slice.call(document.querySelectorAll('[data-done]')).forEach(function(b){b.addEventListener('click',function(){
     var c=b.closest('.card'); c.querySelector('h2').textContent='All clear for now'; c.querySelector('.eyebrow').textContent='Done'; c.querySelector('.actions').remove();});});
