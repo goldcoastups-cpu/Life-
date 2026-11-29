@@ -109,6 +109,13 @@ a{color:var(--accent);font-weight:600}
 .ed .msg{font-size:14px;margin:0;color:var(--second);font-weight:600}
 .plain{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 15px var(--body);cursor:pointer}
 .plain.danger{color:var(--second);margin-left:auto}
+details.card{display:block}
+details.card>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:4px}
+details.card[open]>summary::after{transform:rotate(-135deg)}
+.dropbody{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.dropbody>.row:first-child{border-top:0}
 @media (prefers-reduced-motion:no-preference){.tab,.scheme button{transition:background .15s,color .15s}}
 </style>
 </head>
@@ -220,86 +227,107 @@ a{color:var(--accent);font-weight:600}
     <button class="tab sub" type="button" data-f="f-opp" aria-pressed="false">Opportunities</button>
     <button class="tab sub" type="button" data-f="f-watch" aria-pressed="false">My funds</button>
     <button class="tab sub" type="button" data-f="f-bills" aria-pressed="false">Bills</button>
+    <button class="tab sub" type="button" data-f="f-budget" aria-pressed="false">Budget</button>
   </div>
   <div class="pane" id="f-prop">
-  <div class="card">
-    <span class="eyebrow">Listed property, week to 27 Nov 2026</span>
+  <details class="card drop" open>
+    <summary><span class="eyebrow">Listed property, week to 27 Nov 2026</span></summary>
+    <div class="dropbody">
     <div class="row"><span class="grow">ASX 200 property index<span class="sub">It fell 2.37% the week before</span></span><span class="val up">+1.86%</span></div>
     <div class="row"><span class="dot"></span><span class="grow">Mirvac kept its full-year guidance at its AGM</span></div>
     <div class="row"><span class="dot due"></span><span class="grow">Cash rate is 4.85% after five rises in 2026<span class="sub">Next decision 8 December</span></span></div>
     <p class="note">Weekly moves below are a snapshot gathered 29 Nov 2026, not a live feed. Source: <a href="https://propertymarkets.news/asx-areit-weekly-update-27-11-2026/">Property Markets News</a>. Stockland is not in that list.</p>
-  </div>
-  <div class="card">
-    <span class="eyebrow">Industrial and logistics</span>
+    </div>
+  </details>
+  <details class="card drop">
+    <summary><span class="eyebrow">Industrial and logistics</span></summary>
+    <div class="dropbody">
     <div class="row"><span class="grow">Goodman Group</span><span class="val up">+3.2%</span></div>
     <div class="row"><span class="grow">Dexus Industria REIT</span><span class="val up">+1.4%</span></div>
     <div class="row"><span class="grow">Centuria Industrial REIT</span><span class="val up">+1.0%</span></div>
-  </div>
-  <div class="card">
-    <span class="eyebrow">Shopping centres and retail</span>
+    </div>
+  </details>
+  <details class="card drop">
+    <summary><span class="eyebrow">Shopping centres and retail</span></summary>
+    <div class="dropbody">
     <div class="row"><span class="grow">BWP Trust</span><span class="val up">+3.8%</span></div>
     <div class="row"><span class="grow">Charter Hall Retail REIT</span><span class="val up">+3.1%</span></div>
     <div class="row"><span class="grow">Vicinity Centres</span><span class="val up">+2.9%</span></div>
     <div class="row"><span class="grow">HomeCo Daily Needs REIT</span><span class="val up">+2.5%</span></div>
     <div class="row"><span class="grow">Region</span><span class="val up">+2.1%</span></div>
     <div class="row"><span class="grow">Scentre Group</span><span class="val up">+1.1%</span></div>
-  </div>
-  <div class="card">
-    <span class="eyebrow">Office and mixed</span>
+    </div>
+  </details>
+  <details class="card drop">
+    <summary><span class="eyebrow">Office and mixed</span></summary>
+    <div class="dropbody">
     <div class="row"><span class="grow">GDI Property Group</span><span class="val up">+3.7%</span></div>
     <div class="row"><span class="grow">Dexus</span><span class="val up">+2.6%</span></div>
     <div class="row"><span class="grow">Centuria Office REIT</span><span class="val up">+2.0%</span></div>
     <div class="row"><span class="grow">Growthpoint Properties</span><span class="val up">+2.0%</span></div>
     <div class="row"><span class="grow">Cromwell Property Group</span><span class="val down">−1.5%</span></div>
-  </div>
-  <div class="card">
-    <span class="eyebrow">Diversified and developers</span>
+    </div>
+  </details>
+  <details class="card drop">
+    <summary><span class="eyebrow">Diversified and developers</span></summary>
+    <div class="dropbody">
     <div class="row"><span class="grow">Abacus Property Group</span><span class="val up">+4.3%</span></div>
     <div class="row"><span class="grow">Mirvac Group</span><span class="val up">+2.4%</span></div>
     <div class="row"><span class="grow">GPT Group</span><span class="val up">+0.5%</span></div>
-  </div>
-  <div class="card">
-    <span class="eyebrow">Fund managers</span>
+    </div>
+  </details>
+  <details class="card drop">
+    <summary><span class="eyebrow">Fund managers</span></summary>
+    <div class="dropbody">
     <div class="row"><span class="grow">HMC Capital</span><span class="val up">+5.7%</span></div>
     <div class="row"><span class="grow">Qualitas</span><span class="val up">+4.6%</span></div>
     <div class="row"><span class="grow">Charter Hall Group</span><span class="val up">+1.3%</span></div>
     <div class="row"><span class="grow">360 Capital Group</span><span class="val down">−3.2%</span></div>
-  </div>
-  <div class="card">
-    <span class="eyebrow">Specialist</span>
+    </div>
+  </details>
+  <details class="card drop">
+    <summary><span class="eyebrow">Specialist</span></summary>
+    <div class="dropbody">
     <div class="row"><span class="grow">Arena Group</span><span class="val up">+4.7%</span></div>
     <div class="row"><span class="grow">Charter Hall Education Trust</span><span class="val up">+3.9%</span></div>
     <div class="row"><span class="grow">Waypoint REIT</span><span class="val up">+0.9%</span></div>
     <div class="row"><span class="grow">Ingenia Communities</span><span class="val up">+0.6%</span></div>
     <div class="row"><span class="grow">National Storage REIT</span><span class="val ">0.0%</span></div>
-  </div>
+    </div>
+  </details>
   </div>
   <div class="pane" id="f-opp" hidden>
-  <div class="card">
-    <span class="eyebrow">Trending sectors, week to 27 Nov 2026</span>
+  <details class="card drop" open>
+    <summary><span class="eyebrow">Trending sectors, week to 27 Nov 2026</span></summary>
+    <div class="dropbody">
     <div class="row"><span class="grow">Gold</span><span class="val up">+10.75%</span></div>
     <div class="row"><span class="grow">Materials</span><span class="val up">+7.56%</span></div>
     <div class="row"><span class="grow">Energy</span><span class="val up">+4.80%</span></div>
     <div class="row"><span class="grow">Technology</span><span class="val up">+3.93%</span></div>
     <div class="row"><span class="grow">Property trusts</span><span class="val up">+1.86%</span></div>
     <p class="note">The ASX 200 rose 2.8% after falling 5.39% the week before. Sources: <a href="https://smallcaps.com.au/article/weekly-wrap-2026-11-27-99d1d520-fdfe-49b7-88fb-49376942ae5c">Small Caps</a>, <a href="https://www.fool.com.au/2026/11/29/asx-200-mining-shares-bounce-back-amid-impressive-broad-market-recovery/">Motley Fool Australia</a>.</p>
-  </div>
-  <div class="card">
-    <span class="eyebrow">Floats and key dates</span>
+    </div>
+  </details>
+  <details class="card drop">
+    <summary><span class="eyebrow">Floats and key dates</span></summary>
+    <div class="dropbody">
     <div class="row"><span class="time">30 Nov</span><span class="grow">ABC Commodities and Rio de Oro list<span class="sub">Mining explorers</span></span></div>
     <div class="row"><span class="time">8 Dec</span><span class="grow">Reserve Bank rate decision<span class="sub">1:30pm Brisbane time. Market pricing points to a hold.</span></span><span class="chip due">Key date</span></div>
     <div class="row"><span class="time">9 Dec</span><span class="grow">M Battery Materials lists<span class="sub">Graphite and vanadium explorer, Queensland</span></span></div>
     <div class="row"><span class="time">10 Dec</span><span class="grow">Alvear Tungsten lists<span class="sub">Tungsten developer</span></span></div>
     <p class="note">Sources: <a href="https://www.asx.com.au/listings/upcoming-floats-and-listings">ASX upcoming floats</a>, <a href="https://dilutionlens.com/ipos/">Dilution Lens</a>, <a href="https://centralbank.watch/reserve-bank-of-australia/">Central Bank Watch</a>.</p>
-  </div>
-  <div class="card">
-    <span class="eyebrow">Start-ups that raised this week</span>
+    </div>
+  </details>
+  <details class="card drop">
+    <summary><span class="eyebrow">Start-ups that raised this week</span></summary>
+    <div class="dropbody">
     <div class="row"><span class="grow">Myriota<span class="sub">Satellite connectivity, Adelaide. Series C, first close.</span></span><span class="val">$60m</span></div>
     <div class="row"><span class="grow">Safewill<span class="sub">Online estate planning, Sydney. Series C.</span></span><span class="val">$15m</span></div>
     <div class="row"><span class="grow">WearOptimo<span class="sub">Health technology</span></span><span class="val">$7.75m</span></div>
     <div class="row"><span class="grow">On The House<span class="sub">Free period products. Series A.</span></span><span class="val">$5.5m</span></div>
     <p class="note">These rounds were funded by venture investors and are not open to the public. Start-up offers that are open to everyday investors are listed on crowdfunding platforms such as <a href="https://www.birchal.com/">Birchal</a>. Source: <a href="https://www.smartcompany.com.au/startupsmart/eight-aussie-startups-that-raised-111-2-million-this-week/">SmartCompany</a>.</p>
-  </div>
+    </div>
+  </details>
   </div>
   <div class="pane" id="f-watch" hidden>
   <div class="card" id="hold-card">
@@ -323,6 +351,20 @@ a{color:var(--accent);font-weight:600}
     <div class="row"><span class="grow">Car rego</span><span class="chip due">9 days</span></div>
     <div class="row"><span class="grow">Home insurance</span><span class="chip">3 weeks</span></div>
     </div>
+  </div>
+  </div>
+  <div class="pane" id="f-budget" hidden>
+  <div class="card">
+    <span class="eyebrow">This month</span>
+    <div class="sec" id="budget-sum"><div class="row"><span class="grow">Sign in to see your budget<span class="sub">Budget figures are kept in your private database, not on this public page</span></span></div></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Income</span>
+    <div class="sec" data-sec="finance.income"><p class="note">Sign in to add income.</p></div>
+  </div>
+  <div class="card">
+    <span class="eyebrow">Spending by category</span>
+    <div class="sec" data-sec="finance.budget"><p class="note">Sign in to add budget categories.</p></div>
   </div>
   </div>
 </section>
@@ -505,6 +547,8 @@ a{color:var(--accent);font-weight:600}
     'reminders.today':{kind:'check',name:'reminder',t:'Reminder',d:'',g:''},
     'reminders.week':{kind:'check',name:'reminder',t:'Reminder',d:'',g:''},
     'reminders.repeat':{kind:'val',name:'repeating item',t:'What',d:'Note',g:'How often, for example weekly'},
+    'finance.income':{kind:'money',name:'income',t:'Income source',d:'',g:'Amount per month ($)'},
+    'finance.budget':{kind:'budget',name:'category',t:'Category, for example Groceries',d:'Spent so far this month ($)',g:'Budget per month ($)'},
     'people':{kind:'person',name:'person',t:'Name',d:'Next thing to do for them',g:''},
     'holdings':{kind:'hold',name:'holding',t:'Code, for example NDQ',d:'Units',g:'Purchase price'}
   };
@@ -514,6 +558,16 @@ a{color:var(--accent);font-weight:600}
   }
   function inSec(sec){return IT.filter(function(x){return x.section===sec;});}
   function mins(t){var m=/^\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i.exec(t||'');if(!m)return 9999;var h=+m[1]%12;if((m[3]||'').toLowerCase()==='pm')h+=12;else if(!m[3])h=+m[1];return h*60+(+(m[2]||0));}
+  function num(v){var n=Number(String(v==null?'':v).replace(/[$,\s]/g,''));return isFinite(n)?n:0;}
+  function renderBudget(){
+    var box=document.getElementById('budget-sum'), inc=0, bud=0, sp=0;
+    inSec('finance.income').forEach(function(x){inc+=num(x.tag);}); inSec('finance.budget').forEach(function(x){bud+=num(x.tag);sp+=num(x.detail);});
+    box.textContent='';
+    [['Income',money(inc),''],['Budgeted',money(bud),''],['Spent so far',money(sp),''],
+     ['Left to spend',money(Math.abs(bud-sp))+(bud-sp<0?' over':''),bud-sp<0?' down':''],
+     ['Income not yet budgeted',money(Math.abs(inc-bud))+(inc-bud<0?' short':''),inc-bud<0?' down':'']
+    ].forEach(function(x){var r=mk('div','row');r.appendChild(mk('span','grow',x[0]));r.appendChild(mk('span','val'+x[2],x[1]));box.appendChild(r);});
+  }
   function money(n){return '$'+Number(n).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function addBtn(sec){var b=mk('button','add','+ Add '+cfg(sec).name);b.type='button';b.addEventListener('click',function(){openEd(sec,null);});return b;}
   function rowFor(sec,it){
@@ -526,6 +580,10 @@ a{color:var(--accent);font-weight:600}
       return r;
     }
     r=mk('button','row rowbtn'); r.type='button'; r.addEventListener('click',function(){openEd(sec,it);});
+    if(c.kind==='budget'){var sp=num(it.detail), bu=num(it.tag), left=bu-sp, bg=mk('span','grow',it.title);
+      bg.appendChild(mk('span','sub','Spent '+money(sp)+' of '+money(bu))); r.appendChild(bg);
+      r.appendChild(mk('span','val'+(left<0?' down':''),left<0?money(-left)+' over':money(left)+' left')); return r;}
+    if(c.kind==='money'){r.appendChild(mk('span','grow',it.title)); r.appendChild(mk('span','val',money(num(it.tag)))); return r;}
     if(c.kind==='time') r.appendChild(mk('span','time',it.tag||''));
     var g=mk('span','grow',it.title); if(it.detail) g.appendChild(mk('span','sub',it.detail)); r.appendChild(g);
     if(c.kind==='chip'&&it.tag) r.appendChild(mk('span','chip'+(/due|overdue/i.test(it.tag)?' due':''),it.tag));
@@ -587,7 +645,7 @@ a{color:var(--accent);font-weight:600}
   }
   function renderAll(){
     [].slice.call(document.querySelectorAll('[data-sec]')).forEach(function(b){if(b.id!=='p-rows'&&b.id!=='p-dates')renderSec(b);});
-    renderFamily(); holdings(); renderLeads();
+    renderFamily(); holdings(); renderLeads(); renderBudget();
     var ex=document.getElementById('ex-note'); if(ex) ex.textContent='Signed in. Tap any item to change it.';
   }
   async function sync(){
@@ -602,7 +660,7 @@ a{color:var(--accent);font-weight:600}
   function openEd(sec,it){
     var c=cfg(sec); edCtx={sec:sec,it:it}; edMsg.textContent='';
     document.getElementById('ed-head').textContent=(it?'Edit ':'Add ')+c.name;
-    field(1,c.t,it&&it.title); field(2,c.d,it&&it.detail,c.kind==='hold'); field(3,c.g,it&&it.tag,c.kind==='hold');
+    field(1,c.t,it&&it.title); var nm=c.kind==='hold'||c.kind==='budget'||c.kind==='money'; field(2,c.d,it&&it.detail,nm); field(3,c.g,it&&it.tag,nm); if(c.kind==='budget')document.getElementById('ed-detail').required=false;
     document.getElementById('ed-del').hidden=!it; ed.hidden=false; document.getElementById('ed-title').focus();
   }
   function closeEd(){ed.hidden=true;edCtx=null;}
@@ -620,6 +678,8 @@ a{color:var(--accent);font-weight:600}
       var code=t.toUpperCase();
       r=await sb.from('holdings').upsert({code:code,units:u,purchase_price:pr});
       if(!r.error&&c.it&&c.it.id!==code) r=await sb.from('holdings').delete().eq('code',c.it.id);
+    } else if((cfg(c.sec).kind==='budget'||cfg(c.sec).kind==='money')&&(g===''||!isFinite(Number(g.replace(/[$,\s]/g,'')))||(d!==''&&!isFinite(Number(d.replace(/[$,\s]/g,'')))))){
+      sv.disabled=false;edMsg.textContent='Amounts must be numbers, for example 850.';return;
     } else if(c.it){ r=await sb.from('items').update({title:t,detail:d||null,tag:g||null}).eq('id',c.it.id); }
     else { r=await sb.from('items').insert({section:c.sec,title:t,detail:d||null,tag:g||null}); }
     sv.disabled=false;
