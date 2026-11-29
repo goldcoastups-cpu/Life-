@@ -1196,16 +1196,18 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 
   /* ---- A short message for the day: one per day, hidden for the day once dismissed ---- */
   var AFF=["You are doing better than you think.","Small steps today still move you forward.","Your family is lucky to have you.","Be where your feet are.","You have handled hard days before. You will handle this one.","Patience today is a gift to everyone at home.","Progress, not perfection.","The little moments are the big ones.","You are allowed to rest.","One thing at a time is still getting things done.","Lead with kindness, starting with yourself.","Today is a good day to say thank you.","You are building something that matters.","Slow down. The best parts are easy to miss.","Your effort counts, even when nobody sees it.","Show up, do your best, let go of the rest.","A calm you makes a calm home.","Be proud of how far you have come.","Listen first. It changes everything.","Good things take time, and you are giving them time.","You do not have to do it all today.","Someone small is learning from how you live.","Choose the walk, the call, or the hug.","You are stronger than this week feels.","Laugh at something today.","What you do every day matters more than what you do once.","Give today your attention, not your worry.","You are a good partner and a good parent.","Start where you are. Use what you have.","Finish today with nothing left unsaid to the people you love.","Breathe. You have time.","Your best is enough."];
+  var DADONLY=/\b(dad|dads|husband|bloke|good man|uncle|her|she)\b/i;
   function affirm(){
     var el=document.getElementById('affirm'), now=new Date(), key=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate(), seen='';
     try{seen=localStorage.getItem('fd-aff')||'';}catch(e){}
     if(seen===key){el.hidden=true;return;}
-    var day=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,0))/86400000), off=0, P=(who&&typeof meP==='function')?meP():null;
-    if(P){for(var i=0;i<P.title.length;i++)off+=P.title.charCodeAt(i);}
-    document.getElementById('affirm-text').textContent=AFF[(day+off)%AFF.length]; el.hidden=false;
+    var day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000), off=0, P=(who&&typeof meP==='function')?meP():null, list=AFF;
+    if(P){for(var i=0;i<P.title.length;i++)off+=P.title.charCodeAt(i)*7; if(!/^dad$/i.test(P.title.trim())) list=AFF.filter(function(x){return !DADONLY.test(x);});}
+    document.getElementById('affirm-text').textContent=list[(day+off)%list.length]; el.hidden=false;
     document.getElementById('affirm-x').onclick=function(){el.hidden=true;try{localStorage.setItem('fd-aff',key);}catch(e){}};
   }
   affirm();
+  fetch('affirmations.json').then(function(r){return r.ok?r.json():null;}).then(function(a){if(a&&a.length>50){AFF=a;affirm();}}).catch(function(){});
 
   [].slice.call(document.querySelectorAll('[data-done]')).forEach(function(b){b.addEventListener('click',function(){
     var c=b.closest('.card'); c.querySelector('h2').textContent='All clear for now'; c.querySelector('.eyebrow').textContent='Done'; c.querySelector('.actions').remove();});});
