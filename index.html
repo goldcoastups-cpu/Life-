@@ -1015,8 +1015,11 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
       if(x.o.status!=='synced') return true; /* once the real calendar shows it, drop our copy */
       return !CALEV.some(function(c){return c.title===x.e.title&&(c.allDay?c.start===x.e.start:new Date(c.start).getTime()===new Date(x.e.start).getTime());});
     }).map(function(x){return x.e;});
-    return CALEV.concat(extra).sort(function(a,b){return new Date(a.allDay?a.start+'T00:00:00':a.start)-new Date(b.allDay?b.start+'T00:00:00':b.start);});
+    return CALEV.concat(extra).filter(calFor).sort(function(a,b){return new Date(a.allDay?a.start+'T00:00:00':a.start)-new Date(b.allDay?b.start+'T00:00:00':b.start);});
   }
+  /* Whose page shows which calendars: Dad sees all, Mum sees hers and the family ones, Orlando none */
+  function calFor(e){var P=(who&&typeof meP==='function')?meP():null; if(!P) return true; var n=P.title.trim().toLowerCase();
+    if(n==='dad') return true; if(!viewOf(P)) return false; return mine(e.owner,P);}
   function renderOutbox(){
     var box=document.getElementById('cal-outbox'); box.textContent='';
     var wait=OUT.filter(function(o){return o.status!=='synced';}), mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1076,8 +1079,9 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
   function viewOf(pn){return VIEWS[pn.title.trim().toLowerCase()]||null;}
   function meP(){var ppl=inSec('people'); if(!ppl.length) return null;
     return ppl.filter(function(x){return x.id===ME;})[0]||ppl.filter(function(x){return who&&x.title.trim().toLowerCase()===who.toLowerCase();})[0]||ppl[0];}
+  var AKA={mum:['brook'],dad:['harry']};
   function mine(owner,pn){var o=(owner||'').trim().toLowerCase(), n=pn.title.trim().toLowerCase();
-    return !o||o.indexOf(n)>=0||['family','everyone','all','shared','added','syncing'].indexOf(o)>=0;}
+    return !o||o.indexOf(n)>=0||(AKA[n]||[]).some(function(a){return o.indexOf(a)>=0;})||['family','everyone','all','shared','added','syncing'].indexOf(o)>=0;}
   function greet(){var P=meP(), el1=document.getElementById('hello'), el2=document.getElementById('hello-sub'); if(!P||!who){return;}
     var hh=new Date().getHours(), part=hh<12?'morning':hh<17?'afternoon':'evening';
     el1.textContent=viewOf(P)?'Good '+part+', '+P.title:P.title+' today'; el2.textContent='Family Dashboard';}
