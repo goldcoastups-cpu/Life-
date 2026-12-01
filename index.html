@@ -265,6 +265,23 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
 @keyframes drip{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(9px);opacity:0}}
 @keyframes bolt{0%,86%,100%{opacity:.35}88%{opacity:1}89.5%{opacity:.4}91%{opacity:1}94%{opacity:.35}}
 @keyframes flash{0%,87.5%,100%{opacity:0}88%{opacity:.5}89.5%{opacity:.08}91%{opacity:.38}94%{opacity:0}}
+
+/* ---- Desktop: use the width. Cards flow into columns, the nav becomes a side rail ---- */
+@media (min-width:900px){
+  .wrap{max-width:1240px;padding-left:132px;padding-right:32px;padding-bottom:48px}
+  header{padding-top:22px}
+  .qa{max-width:620px}
+  section:not([hidden]){display:block;columns:2;column-gap:18px}
+  section>*{break-inside:avoid;margin-bottom:18px}
+  section>.mecards{display:contents}
+  section>.mecards>*{break-inside:avoid;margin-bottom:18px}
+  section>.affirm,section>.subtabs,section>.tabs,section>p.note{column-span:all}
+  .affirm p{font-size:24px}.affirm p.long{font-size:20px}
+  .nav{left:20px;top:50%;bottom:auto;transform:translateY(-50%);width:92px;grid-template-columns:1fr;gap:4px;padding:8px 6px}
+  .navb{min-height:64px}
+  .more{left:124px;top:50%;bottom:auto;transform:translateY(-50%);width:320px}
+}
+@media (min-width:1280px){section:not([hidden]){columns:3}}
 </style>
 </head>
 <body>
@@ -708,7 +725,8 @@ details.card[open]>summary::after{transform:rotate(-135deg)}
     tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.t===n?'true':'false');});
     var mb=document.getElementById('morebtn'), ms=document.getElementById('more'); if(mb){mb.setAttribute('aria-current',['groceries','family','health','events','harry'].indexOf(n)>=0?'true':'false');mb.setAttribute('aria-expanded','false');} if(ms) ms.hidden=true;
   }
-  tabs.forEach(function(t){t.addEventListener('click',function(){location.hash=t.dataset.t;show(t.dataset.t);window.scrollTo(0,0);});});
+  tabs.forEach(function(t){t.addEventListener('click',function(){try{history.replaceState(null,'','#'+t.dataset.t);}catch(e){} show(t.dataset.t);window.scrollTo(0,0);});});
+  window.addEventListener('load',function(){setTimeout(function(){window.scrollTo(0,0);},0);});
   document.getElementById('morebtn').addEventListener('click',function(){var ms=document.getElementById('more');ms.hidden=!ms.hidden;this.setAttribute('aria-expanded',ms.hidden?'false':'true');});
   window.addEventListener('hashchange',function(){show(location.hash.slice(1));});
   show(location.hash.slice(1));
